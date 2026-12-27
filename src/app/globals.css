@@ -34,7 +34,13 @@
 @utility btn {
   @apply inline-flex min-h-13 items-center justify-center gap-2 px-6 py-3 text-center text-base font-semibold transition-colors touch-manipulation;
 }
-@utility btn-accent { @apply btn bg-accent text-graphite hover:bg-graphite hover:text-white; }
+/* Объёмные кнопки: видна нижняя грань, при нажатии кнопка опускается */
+@utility btn-3d {
+  box-shadow: 0 5px 0 var(--btn-edge, #a93c00), 0 12px 20px -8px rgb(0 0 0 / 0.35);
+  transition: transform 120ms var(--ease-out-strong), box-shadow 120ms var(--ease-out-strong), background-color 150ms ease;
+  &:active { transform: translateY(5px); box-shadow: 0 0 0 var(--btn-edge, #a93c00), 0 3px 6px -2px rgb(0 0 0 / 0.35); }
+}
+@utility btn-accent { @apply btn btn-3d bg-accent text-graphite hover:bg-[#ff7a30]; }
 @utility btn-line { @apply btn border-2 border-graphite text-graphite hover:bg-graphite hover:text-white; }
 @utility field {
   @apply block h-12 w-full min-w-0 rounded-none border border-field bg-white px-3 text-base text-graphite placeholder:text-steel;
@@ -42,27 +48,33 @@
 }
 @utility link { @apply underline decoration-accent decoration-2 underline-offset-4 hover:bg-accent; }
 
-/* Анимация первого экрана. Проигрывается один раз, около 6 секунд.
-   Исходное состояние стилей = конечный кадр, поэтому без анимации картинка тоже полная. */
-:root {
-  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
-}
-.scene-truck { animation: scene-enter 800ms var(--ease-out-strong) backwards; }
-.scene-item { animation: scene-drop 520ms var(--ease-out-strong) backwards; }
-.scene-road { animation: scene-road 2400ms var(--ease-in-out-strong) 3700ms backwards; }
-.scene-wheel { transform-box: fill-box; transform-origin: center; animation: scene-spin 2400ms var(--ease-in-out-strong) 3700ms; }
-.scene-body { animation: scene-bob 300ms ease-in-out 3900ms 6 alternate; }
-.word { grid-area: 1 / 1; opacity: 0; animation: word-pass 360ms linear; }
-.word-last { grid-area: 1 / 1; animation: word-stay 400ms var(--ease-out-strong) backwards; }
-@keyframes scene-enter { from { transform: translateX(-660px); } }
-@keyframes scene-drop { from { transform: translateY(-190px); opacity: 0; } 35% { opacity: 1; } }
-@keyframes scene-road { from { transform: translateX(700px); } }
-@keyframes scene-spin { to { transform: rotate(1440deg); } }
-@keyframes scene-bob { to { transform: translateY(-3px); } }
+:root { --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1); }
+
+/* Первый экран: слова меняются, когда товары падают в кузов (data-play ставит Hero3D).
+   Пока сцена не загрузилась или 3D недоступно, сразу видна последняя фраза. */
+.stage { background: radial-gradient(60rem 34rem at 78% 58%, #4a2a18 0%, #2a2320 38%, transparent 72%), var(--color-graphite); }
+.scene-mask { mask-image: linear-gradient(to right, transparent 4%, #000 20%); }
+.word, .word-last { grid-area: 1 / 1; }
+.word { opacity: 0; }
+[data-play] .word { animation: word-pass 360ms linear; }
+[data-play] .word-last { animation: word-stay 400ms var(--ease-out-strong) backwards; }
 @keyframes word-pass {
-  0% { opacity: 0; transform: translateY(35%); }
+  0% { opacity: 0; transform: translateY(35%) rotateX(-60deg); }
   25%, 80% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: translateY(-35%); }
+  100% { opacity: 0; transform: translateY(-35%) rotateX(60deg); }
 }
 @keyframes word-stay { from { opacity: 0; transform: translateY(35%); } }
+
+/* Карточки в пространстве: содержимое висит над поверхностью */
+.card-3d { transform-style: preserve-3d; transition: transform 500ms var(--ease-out-strong), background-color 200ms ease; }
+.card-3d[data-tilt] { transition-duration: 90ms, 200ms; }
+.pop-1 { transform: translateZ(28px); }
+.pop-2 { transform: translateZ(64px); }
+
+/* При прокрутке блоки поднимаются из глубины. Где браузер этого не умеет, всё просто видно. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+  }
+}
+@keyframes rise { from { transform: perspective(900px) translateY(50px) rotateX(-24deg); } }

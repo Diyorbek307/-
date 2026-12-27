@@ -162,7 +162,7 @@ export function RequestForm({ lang, t, phone }: Props) {
       </div>
 
       <div>
-        <button type="submit" aria-disabled={sending} className="btn-accent min-h-15 w-full text-lg aria-disabled:cursor-wait aria-disabled:bg-line aria-disabled:text-graphite">
+        <button type="submit" aria-disabled={sending} className="btn-accent min-h-15 w-full text-lg aria-disabled:cursor-wait aria-disabled:bg-line">
           {sending ? t.sending : t.submit}
         </button>
         <div role="alert">

@@ -11,7 +11,7 @@ export function PriceButton({ name, unit, label, added }: Props) {
       type="button"
       aria-label={`${inList ? added : label}: ${name}`}
       onClick={() => addNamedItem(name, unit)}
-      className={`btn w-full sm:w-60 ${inList ? "bg-graphite text-white" : "bg-accent text-graphite hover:bg-graphite hover:text-white"}`}
+      className={`btn w-full sm:w-60 ${inList ? "bg-graphite text-white" : "btn-3d bg-accent text-graphite hover:bg-[#ff7a30]"}`}
     >
       <span aria-live="polite">{inList ? `✓ ${added}` : label}</span>
     </button>

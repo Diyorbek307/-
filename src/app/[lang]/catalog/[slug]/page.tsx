@@ -27,7 +27,7 @@ export default async function CategoryPage(props: Props) {
   const c = await find(props);
   return (
     <>
-      <PageHead lang={lang} title={c.name[lang]} lead={c.intro[lang]} path={`/catalog/${c.slug}`} parent={{ path: "/catalog", label: t.nav.catalog }} />
+      <PageHead lang={lang} title={c.name[lang]} lead={c.intro[lang]} path={`/catalog/${c.slug}`} image={c.slug} parent={{ path: "/catalog", label: t.nav.catalog }} />
       <section aria-label={c.name[lang]} className="wrap pb-16 lg:pb-24">
         <p className="mb-6 max-w-2xl text-steel">{t.catalog.added}</p>
         <ul className="border-t-2 border-graphite">
