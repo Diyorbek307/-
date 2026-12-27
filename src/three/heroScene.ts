@@ -1,16 +1,22 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { addLights, truck } from "./models.ts";
+import { addLights, loadModels, truck } from "./models.ts";
+import { DECK, WHEEL } from "./truck.ts";
+
+export { loadModels };
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const easeOut = (t: number) => 1 - (1 - t) ** 4;
 const easeInOut = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
 const bounce = (t: number) => (t < 0.62 ? (t / 0.62) ** 2 : 1 - 0.1 * Math.sin(((t - 0.62) / 0.38) * Math.PI));
 
-const DROP = 0.9, STEP = 0.36, DRIVE = 4.3, END = 6.8;
+const DROP = 0.25, STEP = 0.36, DRIVE = 3.6, END = 6.1;
+/** Пропорции кадра. Картинка hero.webp снята той же камерой, поэтому подмена незаметна. */
+export const FRAME = { width: 1452, height: 800 };
 
-/** Въезд, загрузка, короткая поездка. Потом сцена рисуется только при движении мыши, пальца или прокрутке. */
-export function startScene(holder: HTMLElement, still: boolean): () => void {
+/** Въезжает картинка hero.webp (CSS), а здесь загрузка и короткая поездка. Потом сцена рисуется только при движении мыши, пальца или прокрутке. */
+export async function startScene(holder: HTMLElement, still: boolean, poster?: (c: HTMLCanvasElement) => void): Promise<() => void> {
+  const pause = () => new Promise((r) => setTimeout(r)); // отдаём ход странице между тяжёлыми шагами
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   renderer.shadowMap.enabled = true;
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -21,9 +27,11 @@ export function startScene(holder: HTMLElement, still: boolean): () => void {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.45;
+  await pause();
   addLights(scene, innerWidth < 1024 ? 1024 : 2048);
 
-  const { root, body, wheels, items } = truck();
+  await pause();
+  const { root, body, wheels, items } = await truck(pause);
   scene.add(root);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.5 }));
   floor.rotation.x = -Math.PI / 2;
@@ -34,22 +42,22 @@ export function startScene(holder: HTMLElement, still: boolean): () => void {
 
   const camera = new THREE.PerspectiveCamera(26, 1, 0.5, 80);
   const target = new THREE.Vector3(0.3, 1.55, 0);
-  let distance = 20, yaw = 0, yawGoal = 0, pitch = 0, pitchGoal = 0, scroll = 0;
-  let frames = 0, slow = 0, quality = 2;
+  const distance = 13.2;
+  let yaw = 0, yawGoal = 0, pitch = 0, pitchGoal = 0, scroll = 0;
+  let ready = false, frames = 0, slow = 0, quality = 2;
   let time = still ? END : 0, last = 0, frame = 0, visible = true, drag: number | null = null;
   const m = new THREE.Matrix4();
 
   const draw = () => {
-    const enter = -17 * (1 - easeOut(clamp(time / 1.2)));
     const road = 26 * easeInOut(clamp((time - DRIVE) / (END - DRIVE)));
     const away = scroll * scroll * 9;
-    root.position.x = enter + away;
-    for (const w of wheels) w.rotation.z = -(enter + away + road) / 0.46;
+    root.position.x = away;
+    for (const w of wheels) w.rotation.z = -(away + road) / WHEEL;
     let dip = 0;
     items.forEach((item, i) => {
       const t = clamp((time - DROP - i * STEP) / 0.62);
       item.visible = t > 0;
-      item.position.y = 1.06 + 6 * (1 - bounce(t));
+      item.position.y = DECK + 6 * (1 - bounce(t));
       item.rotation.y = (1 - easeOut(t)) * 1.4;
       if (t > 0.62 && t < 1) dip = Math.sin(((t - 0.62) / 0.38) * Math.PI) * 0.05;
     });
@@ -79,7 +87,7 @@ export function startScene(holder: HTMLElement, still: boolean): () => void {
     if (time < END || Math.abs(yawGoal - yaw) + Math.abs(pitchGoal - pitch) > 0.001) wake();
     else last = 0;
   };
-  const wake = () => { if (!frame && visible) frame = requestAnimationFrame(tick); };
+  const wake = () => { if (!frame && visible && ready) frame = requestAnimationFrame(tick); };
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = holder;
@@ -87,8 +95,7 @@ export function startScene(holder: HTMLElement, still: boolean): () => void {
     renderer.setPixelRatio(Math.min(devicePixelRatio, quality));
     renderer.setSize(w, h);
     camera.aspect = w / h;
-    const tan = Math.tan((camera.fov * Math.PI) / 360);
-    distance = Math.max(2.7 / tan, 4.9 / (tan * camera.aspect)) + 1.5;
+    camera.zoom = Math.min(1, (camera.aspect * FRAME.height) / FRAME.width);
     camera.updateProjectionMatrix();
     draw();
   };
@@ -117,7 +124,22 @@ export function startScene(holder: HTMLElement, still: boolean): () => void {
   const sized = new ResizeObserver(resize);
   sized.observe(holder);
   resize();
-  renderer.compile(scene, camera); // готовим шейдеры заранее, чтобы первый кадр не дёргался
+  // Сначала рисуем невидимый кадр со всеми товарами: видеокарта загружает фактуры. Потом включаем часы.
+  await renderer.compileAsync(scene, camera);
+  // Фактуры загружаем по одной, чтобы страница не замирала
+  const maps = new Set<THREE.Texture>();
+  scene.traverse((o) => { if (o instanceof THREE.Mesh) for (const v of Object.values(o.material)) if (v instanceof THREE.Texture) maps.add(v); });
+  for (const map of maps) { renderer.initTexture(map); await pause(); }
+  const start = time;
+  time = END;
+  draw();
+  const gl = renderer.getContext();
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  time = start;
+  dashes.visible = !poster;
+  draw();
+  poster?.(renderer.domElement);
+  ready = true;
   wake();
 
   return () => {

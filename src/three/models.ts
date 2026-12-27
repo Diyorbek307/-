@@ -1,214 +1,262 @@
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { M, at, bake, block, box, cyl, group, lathe, mat, mesh, once, paint, pipe, ready, ring, rot, tube } from "./kit.ts";
+import { canvas, marble, pits, rnd, rough, wood, wool, zinc } from "./textures.ts";
+import { DECK, truckParts } from "./truck.ts";
 
-// 3D-модели из простых форм. Каждый товар стоит на y = 0 и занимает примерно 2 × 2 × 2.
+export { loadModels } from "./kit.ts";
+
+// Товары и сцены. Каждый товар стоит на y = 0 и занимает примерно 2 × 2 × 2.
 // Из них же tools/render3d.mjs делает картинки в public/3d.
 
-const mat = (color: string, roughness = 0.55, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
-const M = {
-  white: mat("#f4f5f6"),
-  light: mat("#cfd4da"),
-  grey: mat("#8b939d"),
-  steel: mat("#b9c0c8", 0.28, 0.85),
-  dark: mat("#23272d", 0.45),
-  black: mat("#121417", 0.7),
-  accent: mat("#ff6200", 0.42),
-  accentDark: mat("#dd4f00", 0.5),
-  glass: mat("#0d1420", 0.08, 0.6),
-  glow: new THREE.MeshStandardMaterial({ color: "#fff3df", emissive: "#ffd9a0", emissiveIntensity: 1.6 }),
+const brickPits = once(() => pits(260, 2.4));
+const T = {
+  concrete: once(() => mat("#ffffff", 0.95, 0, { ...rough("#d9dad7", 900, 1.8, 0.16), bumpScale: 2 })),
+  bricks: ["#a8482c", "#96402a", "#b5553a", "#8b3a27"].map((c) => once(() => mat(c, 0.92, 0, { bumpMap: brickPits(), bumpScale: 3 }))),
+  pallet: once(() => mat("#ffffff", 0.85, 0, { map: wood("#c49a63", 5) })),
+  drum: once(() => mat("#ffffff", 0.85, 0, { map: wood("#b98d57", 4) })),
+  wool: once(() => mat("#ffffff", 1, 0, { map: wool("#cda24a") })),
+  film: once(() => new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.18, clearcoat: 1, transparent: true, opacity: 0.2, depthWrite: false })),
+  membrane: once(() => mat("#ffffff", 0.9, 0, { ...rough("#3a3d41", 900, 1.4, 0.4, 0.05), bumpScale: 2 })),
+  zinc: once(() => mat("#ffffff", 0.36, 0.92, { map: zinc() })),
+  orangePipe: once(() => paint("#c8501a", { roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.3 })),
+  greyPipe: once(() => mat("#8d9298", 0.42)),
+  whitePipe: once(() => mat("#f0f1ef", 0.35)),
+  cable: once(() => mat("#17191c", 0.48)),
+  tile: once(() => paint("#ffffff", { map: marble(), roughness: 0.3, clearcoatRoughness: 0.03 })),
+  tileBody: once(() => mat("#c9b7a0", 0.95)),
+  oak: once(() => mat("#ffffff", 0.45, 0, { map: wood("#b07b45", 2) })),
+  abs: once(() => paint("#ff6a00", { roughness: 0.4, clearcoat: 0.8, clearcoatRoughness: 0.12 })),
+  fluff: once(() => mat("#ffffff", 1, 0, { map: wool("#f0c34e"), bumpMap: pits(900, 2), bumpScale: 6 })),
+  kraft: once(() => mat("#ffffff", 0.88, 0, { ...rough("#c4965e", 500, 1.2, 0.12, 0.12), bumpScale: 0.8 })),
+  tape: once(() => paint("#d9b27a", { roughness: 0.35, clearcoat: 0.7, clearcoatRoughness: 0.15 })),
+  sticker: once(() => mat("#ffffff", 0.45, 0, { map: canvas(1024, 512, (c) => {
+    c.fillStyle = "#fbfbf9"; c.fillRect(0, 0, 1024, 512); c.fillStyle = "#1b1e22"; c.fillRect(60, 80, 130, 28); c.fillRect(60, 184, 130, 28); c.fillStyle = "#ff5a00"; c.fillRect(60, 132, 92, 28);
+    c.fillStyle = "#1b1e22"; c.font = "800 122px Arial"; c.fillText("ENTERTRADE", 225, 190, 740);
+    let x = 60; while (x < 600) { const w = rnd(3, 14); c.fillRect(x, 290, w, 150); x += w + rnd(4, 14); }
+    c.fillStyle = "#9aa1a9"; for (let i = 0; i < 4; i++) c.fillRect(660, 295 + i * 40, 300 - i * 45, 18);
+  }) })),
+  screen: once(() => {
+    const map = canvas(1024, 640, (c) => {
+      const g = c.createLinearGradient(0, 0, 1024, 640); g.addColorStop(0, "#141a22"); g.addColorStop(0.6, "#38261d"); g.addColorStop(1, "#ff5a00"); c.fillStyle = g; c.fillRect(0, 0, 1024, 640);
+      c.fillStyle = "#fff"; c.beginPath(); c.roundRect(150, 80, 724, 440, 14); c.fill(); c.fillStyle = "#1b1e22"; c.fillRect(150, 100, 724, 40); c.fillStyle = "#e3e6ea";
+      for (let i = 0; i < 7; i++) { c.fillRect(190, 180 + i * 45, 330 - (i % 3) * 50, 16); c.fillRect(620, 180 + i * 45, 70, 16); c.fillRect(740, 180 + i * 45, 95, 16); }
+      c.fillStyle = "#ff5a00"; c.fillRect(740, 472, 95, 26); c.fillStyle = "rgba(255,255,255,.16)"; c.fillRect(0, 600, 1024, 40);
+    });
+    return new THREE.MeshStandardMaterial({ color: "#111", roughness: 0.12, emissive: "#fff", emissiveMap: map, emissiveIntensity: 0.95 });
+  }),
+  label: (text: string, band: string) => mat("#ffffff", 0.4, 0, { map: canvas(1024, 256, (c) => {
+    c.fillStyle = "#f7f7f5"; c.fillRect(0, 0, 1024, 256); c.fillStyle = band; c.fillRect(0, 0, 1024, 60); c.fillRect(0, 226, 1024, 30);
+    c.fillStyle = "#1b1e22"; c.font = "800 92px Arial"; c.textAlign = "center"; for (const x of [256, 768]) { c.fillText(text, x, 158, 440); c.fillRect(x - 130, 184, 260, 10); }
+  }) }),
 };
-type Mat = THREE.Material;
+const paintLabel = once(() => T.label("PAINT", "#ff5a00")), mixLabel = once(() => T.label("PRIMER", "#1b1e22"));
 
-const group = (...children: THREE.Object3D[]) => { const g = new THREE.Group(); if (children.length) g.add(...children); return g; };
-const mesh = (geometry: THREE.BufferGeometry, material: Mat, x = 0, y = 0, z = 0) => {
-  const m = new THREE.Mesh(geometry, material);
-  m.position.set(x, y, z);
-  m.castShadow = m.receiveShadow = true;
-  return m;
+const pallet = (w = 1.6, d = 1.1) => {
+  const g = group();
+  for (let i = 0; i < 6; i++) g.add(block(w, 0.03, d / 7.4, T.pallet(), 0, 0.185, -d / 2 + d / 14.8 + (i * (d - d / 7.4)) / 5, 0.004, 0.9));
+  for (const z of [-1, 0, 1]) { g.add(block(w, 0.03, 0.12, T.pallet(), 0, 0.015, (z * (d - 0.12)) / 2, 0.004, 0.9)); for (const x of [-1, 0, 1]) g.add(block(0.16, 0.14, 0.12, T.pallet(), (x * (w - 0.16)) / 2, 0.1, (z * (d - 0.12)) / 2, 0.006, 0.9)); }
+  return g;
 };
-const box = (w: number, h: number, d: number, m: Mat, x = 0, y = 0, z = 0, r = 0.05) =>
-  mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), m, x, y, z);
-const cyl = (r: number, h: number, m: Mat, x = 0, y = 0, z = 0, r2 = r) => mesh(new THREE.CylinderGeometry(r2, r, h, 40), m, x, y, z);
-const rot = <T extends THREE.Object3D>(o: T, x = 0, y = 0, z = 0) => { o.rotation.set(x, y, z); return o; };
-const ring = (R: number, r: number, m: Mat, x = 0, y = 0, z = 0) => mesh(new THREE.TorusGeometry(R, r, 14, 48), m, x, y, z);
-const pipe = (R: number, inner: number, length: number, m: Mat, x: number, y: number, z = 0) => {
-  const s = new THREE.Shape().absarc(0, 0, R, 0, Math.PI * 2);
-  s.holes.push(new THREE.Path().absarc(0, 0, inner, 0, Math.PI * 2));
-  return mesh(new THREE.ExtrudeGeometry(s, { depth: length, bevelEnabled: false, curveSegments: 32 }), m, x, y, z - length / 2);
-};
+const strap = (w: number, h: number, d: number, x: number, y: number, z: number) => box(w, h, d, M.plastic, x, y, z, 0.003);
 
 function walls() {
-  const g = group();
-  for (const [x, y] of [[-0.5, 0.25], [0.5, 0.25], [0, 0.77]]) g.add(box(0.96, 0.5, 0.7, M.white, x, y, -0.2, 0.03));
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - i; j++) g.add(box(0.46, 0.18, 0.24, i % 2 ? M.accentDark : M.accent, -0.5 + j * 0.5 + i * 0.25, 0.09 + i * 0.19, 0.48, 0.02));
+  const g = group(pallet(1.7, 1.15));
+  for (let y = 0; y < 3; y++) for (let x = 0; x < 2; x++) for (let z = 0; z < 2; z++) if (y < 2 || z === 0) g.add(block(0.82, 0.34, 0.54, T.concrete(), -0.42 + x * 0.84 + rnd(-0.01, 0.01), 0.375 + y * 0.345, -0.28 + z * 0.56 + rnd(-0.008, 0.008), 0.008, 1.3));
+  // кирпич: ряды со сдвигом, как в пачке
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 4 - (y > 3 ? 2 : 0); x++) for (let z = 0; z < 2; z++) {
+    if (y === 4 && z) continue;
+    g.add(at(rot(block(0.36, 0.105, 0.17, T.bricks[Math.floor(rnd(0, 3.99))](), 0, 0, 0, 0.008, 2), 0, rnd(-0.03, 0.03)), -0.62 + x * 0.385 + (y % 2) * 0.05, 0.055 + y * 0.111, 0.76 + z * 0.185));
+  }
   return g;
 }
 function mixes() {
-  const bag = (y: number, r: number, m: Mat) => rot(group(
-    box(1.35, 0.36, 0.85, M.white, 0, 0, 0, 0.17),
-    box(0.75, 0.37, 0.856, m, 0, 0.002, 0, 0.17),
-    box(1.5, 0.05, 0.6, M.light, 0, 0, 0, 0.02),
-  ), 0, r).translateY(y);
-  const bucket = group(cyl(0.3, 0.62, M.accent, 0, 0.31, 0, 0.36), cyl(0.38, 0.07, M.white, 0, 0.64), rot(ring(0.35, 0.015, M.steel, 0, 0.62), 0.5));
-  bucket.position.set(0.72, 0, 0.62);
-  return group(bag(0.18, 0.04, M.grey), bag(0.52, -0.08, M.accent), bag(0.86, 0.1, M.grey), bucket).translateX(-0.2);
+  const g = group(pallet(1.6, 1.15));
+  for (let y = 0; y < 4; y++) for (let i = 0; i < 2; i++) {
+    if (y === 3 && i) continue;
+    const bag = ready("bag", 1.06);
+    bag.rotation.y = (y % 2 ? Math.PI : 0) + rnd(-0.04, 0.04);
+    g.add(at(bag, -0.38 + i * 0.76, 0.2 + y * 0.235, rnd(-0.03, 0.03)));
+  }
+  const bucket = group(lathe([[0, 0.01], [0.2, 0.01], [0.215, 0.03], [0.25, 0.47], [0.27, 0.475], [0.27, 0.51], [0.255, 0.52]], T.whitePipe()), lathe([[0.272, 0.52], [0.268, 0.55], [0.24, 0.55], [0.23, 0.535], [0, 0.535]], M.accent));
+  bucket.add(mesh(new THREE.CylinderGeometry(0.246, 0.226, 0.26, 48, 1, true), mixLabel(), 0, 0.24), rot(ring(0.262, 0.008, M.steel, 0, 0.49, 0, Math.PI), 1.9));
+  return g.add(at(rot(bucket, 0, -1.02), 0.72, 0, 0.88));
 }
 function insulation() {
-  const g = group();
-  for (let i = 0; i < 4; i++) g.add(box(1.5, 0.17, 0.9, i % 2 ? M.white : M.accent, 0, 0.09 + i * 0.185, -0.2, 0.02));
-  const roll = group(rot(cyl(0.4, 1.3, M.light), 0, 0, Math.PI / 2));
-  for (const s of [-1, 1]) for (const r of [0.34, 0.24, 0.14]) roll.add(rot(ring(r, 0.03, M.accent, 0.65 * s), 0, Math.PI / 2));
-  roll.position.set(0, 1.13, -0.2);
-  return g.add(roll);
+  const g = group(pallet(1.6, 1.15));
+  for (let i = 0; i < 5; i++) g.add(block(1.5 + rnd(-0.02, 0.02), 0.155, 1.0, T.wool(), rnd(-0.01, 0.01), 0.28 + i * 0.16, 0, 0.03, 1.4));
+  const film = box(1.56, 0.84, 1.06, T.film(), 0, 0.61, 0, 0.05);
+  film.castShadow = false;
+  g.add(film);
+  for (const x of [-0.45, 0.45]) g.add(strap(0.05, 0.85, 1.075, x, 0.61, 0));
+  // рулон: спираль на торце
+  const spiral = new THREE.Shape(), turns = 7, R = 0.33;
+  const pts: THREE.Vector2[] = [], back: THREE.Vector2[] = [];
+  for (let i = 0; i <= 260; i++) { const a = (i / 260) * turns * Math.PI * 2, r = 0.07 + (R - 0.07) * (i / 260); pts.push(new THREE.Vector2(Math.cos(a) * (r + 0.031), Math.sin(a) * (r + 0.031))); back.unshift(new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r)); }
+  spiral.setFromPoints([...pts, ...back]);
+  for (const [x, y, z] of [[0, 1.4, -0.12]]) g.add(at(rot(mesh(new THREE.ExtrudeGeometry(spiral, { depth: 1.35, bevelEnabled: false, curveSegments: 4 }), T.membrane()), 0, Math.PI / 2), x - 0.675, y, z));
+  for (const x of [-0.35, 0.35]) g.add(rot(cyl(0.364, 0.09, M.accent, x, 1.4, -0.12), 0, 0, Math.PI / 2));
+  return g;
 }
 function pipes() {
-  const g = group();
-  [[-0.62, 0.3], [0, 0.3], [0.62, 0.3], [-0.31, 0.83], [0.31, 0.83], [0, 1.36]].forEach(([x, y], i) =>
-    g.add(pipe(0.3, 0.23, 1.5, [M.white, M.accent, M.light, M.accent, M.white, M.steel][i], x, y)));
+  const g = group(), R = 0.155, kinds = [T.zinc, T.orangePipe, T.greyPipe, T.zinc, T.whitePipe];
+  let n = 0;
+  for (let row = 0; row < 4; row++) for (let i = 0; i < 5 - row; i++, n++) {
+    const m = row < 2 ? (i < 3 - row ? T.zinc() : T.orangePipe()) : kinds[(n * 2) % 5]();
+    g.add(pipe(R, m === T.zinc() ? 0.135 : 0.14, 1.9, m, (i - (4 - row) / 2) * 0.316, 0.2 + row * 0.27, -0.15 + rnd(-0.05, 0.05)));
+    if (m === T.orangePipe()) g.add(at(rot(lathe([[0.15, 0], [0.178, 0.02], [0.178, 0.16], [0.155, 0.2]], m), Math.PI / 2), (i - (4 - row) / 2) * 0.316, 0.2 + row * 0.27, 0.65));
+  }
+  for (const z of [-0.8, 0.3]) g.add(block(1.75, 0.045, 0.12, T.pallet(), 0, 0.022, z, 0.004), box(0.05, 0.14, 0.12, M.dark, -0.86, 0.1, z), box(0.05, 0.14, 0.12, M.dark, 0.86, 0.1, z));
+  // фитинги рядом с трубами
+  const fit = (part: string, size: number, x: number, z: number, r: number) => g.add(at(rot(ready("fittings", size, part), 0, r), x, 0, z));
+  fit("pvc_ball_valve", 0.42, 0.62, 1.12, 0.5); fit("pvc_connector_02", 0.3, 0.12, 1.2, 0.9); fit("pvc_connector_01", 0.36, -0.36, 1.12, -0.4); fit("garden_pipe_connector", 0.42, -0.85, 1.05, 0.3);
   return g;
 }
 function electric() {
-  const side = (z: number) => group(rot(cyl(0.85, 0.1, M.white, 0, 0, z), Math.PI / 2), rot(cyl(0.3, 0.12, M.dark, 0, 0, z), Math.PI / 2));
-  const reel = group(side(-0.5), side(0.5), rot(cyl(0.32, 1, M.grey), Math.PI / 2));
-  for (let l = 0; l < 2; l++) for (let i = 0; i < 7; i++) reel.add(ring(0.5 + l * 0.12, 0.066, l ? M.accent : M.accentDark, 0, 0, -0.39 + i * 0.13));
-  reel.position.y = 0.85;
-  return rot(reel, 0, 1.0);
+  const reel = group();
+  for (const z of [-0.48, 0.48]) {
+    const s = Math.sign(z);
+    const flange = mesh(new THREE.CylinderGeometry(0.88, 0.88, 0.07, 64), T.drum(), 0, 0, z);
+    reel.add(rot(flange, Math.PI / 2), ring(0.87, 0.018, M.steel, 0, 0, z + s * 0.03), rot(cyl(0.13, 0.02, M.steel, 0, 0, z + s * 0.04), Math.PI / 2), rot(cyl(0.075, 0.03, M.plastic, 0, 0, z + s * 0.045), Math.PI / 2));
+    for (const y of [-0.5, 0.5]) reel.add(block(1.3, 0.13, 0.035, T.drum(), 0, y, z + s * 0.05, 0.005, 0.6));
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.2; reel.add(rot(cyl(0.022, 0.03, M.steel, Math.cos(a) * 0.38, Math.sin(a) * 0.38, z + s * 0.045, 0.022, 6), Math.PI / 2)); }
+  }
+  // витки кабеля
+  const coil: number[][] = [], step = 0.0745;
+  for (let i = 0; i < 12; i++) for (let k = 0; k <= 8; k++) { const a = (k / 8) * Math.PI; coil.push([0.63 + Math.sin(a) * 0.037, -0.445 + i * step + (1 - Math.cos(a)) * (step / 2)]); }
+  reel.add(rot(lathe(coil, T.cable(), 72), Math.PI / 2));
+  const top: number[][] = [];
+  for (let i = 0; i < 7; i++) for (let k = 0; k <= 8; k++) { const a = (k / 8) * Math.PI; top.push([0.69 + Math.sin(a) * 0.037, -0.445 + i * step + (1 - Math.cos(a)) * (step / 2)]); }
+  reel.add(rot(lathe([[0.63, -0.445], ...top, [0.63, 0.08]], T.cable(), 72), Math.PI / 2));
+  reel.position.y = 0.89;
+  // конец кабеля с жилами
+  const g = group(reel, tube([[0.71, 0.75, 0.2], [0.82, 0.35, 0.25], [1.0, 0.06, 0.4], [1.25, 0.045, 0.75]], 0.037, T.cable()));
+  ["#b8752f", "#2c62b8", "#d8c21c"].forEach((c, i) => g.add(tube([[1.24, 0.045, 0.74], [1.3, 0.05 + i * 0.015, 0.84 + i * 0.01], [1.33 + i * 0.035, 0.045, 0.95 - i * 0.02]], 0.011, mat(c, 0.4), 10)));
+  return rot(group(rot(g, 0, 0.95)));
 }
 function finishing() {
   const g = group();
-  for (let i = 0; i < 5; i++) g.add(box(1.1, 0.07, 1.1, i % 2 ? M.light : M.white, -0.3, 0.04 + i * 0.08, -0.2, 0.015));
-  for (let i = 0; i < 4; i++) g.add(box(0.52, 0.05, 0.52, (i % 3) ? M.grey : M.accent, -0.57 + (i % 2) * 0.54, 0.45, -0.47 + (i >> 1) * 0.54, 0.015));
-  const can = group(cyl(0.4, 0.8, M.white, 0, 0.4), cyl(0.41, 0.36, M.accent, 0, 0.4), ring(0.39, 0.035, M.steel, 0, 0.8), cyl(0.36, 0.03, M.accent, 0, 0.77));
-  can.children[2].rotation.x = Math.PI / 2;
-  can.position.set(0.65, 0, 0.45);
-  const roller = group(rot(cyl(0.15, 0.7, M.accent), 0, 0, Math.PI / 2), cyl(0.025, 0.5, M.steel, 0.42, 0.22), cyl(0.06, 0.45, M.dark, 0.42, 0.6));
-  roller.position.set(-0.45, 0.64, -0.2);
-  return g.add(can, roller);
+  for (let i = 0; i < 7; i++) g.add(at(rot(group(block(1.05, 0.03, 1.05, T.tileBody(), 0, 0, 0, 0.003), box(1.05, 0.016, 1.05, T.tile(), 0, 0.022, 0, 0.004)), 0, i === 6 ? 0.16 : rnd(-0.015, 0.015)), -0.28, 0.02 + i * 0.05, -0.25));
+  for (let i = 0; i < 4; i++) g.add(at(rot(block(1.6, 0.04, 0.26, T.oak(), 0, 0, 0, 0.004, 0.7), 0, 0.02 * i), -0.2, 0.025 + i * 0.044, 0.56 + (i % 2) * 0.02));
+  const can = group(lathe([[0, 0.02], [0.3, 0.02], [0.31, 0], [0.32, 0.015], [0.31, 0.035], [0.31, 0.66], [0.322, 0.675], [0.315, 0.695], [0.29, 0.695], [0.285, 0.67], [0.24, 0.665], [0.235, 0.68], [0, 0.68]], M.steel, 64));
+  can.add(mesh(new THREE.CylinderGeometry(0.3125, 0.3125, 0.56, 64, 1, true), paintLabel(), 0, 0.35), at(rot(ring(0.33, 0.009, M.steel, 0, 0, 0, Math.PI), 2.0), 0, 0.56));
+  g.add(at(rot(can, 0, -1.02), 0.78, 0, 0.36));
+  const roller = group(rot(cyl(0.1, 0.55, T.fluff()), 0, 0, Math.PI / 2), rot(cyl(0.04, 0.57, M.plastic), 0, 0, Math.PI / 2), tube([[0.27, 0, 0], [0.36, 0, 0], [0.38, 0, 0.06], [0.37, 0.02, 0.22], [0.06, 0.05, 0.27], [0, 0.06, 0.34], [0, 0.07, 0.5]], 0.012, M.steel, 60), at(rot(lathe([[0, 0], [0.03, 0.01], [0.036, 0.12], [0.028, 0.24], [0.036, 0.36], [0.02, 0.4], [0, 0.4]], M.accent, 24), Math.PI / 2), 0, 0.07, 0.42));
+  return g.add(at(rot(roller, 0, -0.5), -0.45, 0.47, -0.35));
 }
 function tools() {
-  const helmet = group(
-    mesh(new THREE.SphereGeometry(0.58, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), M.accent),
-    cyl(0.68, 0.05, M.accent, 0, 0.02, 0.06),
-    rot(mesh(new THREE.TorusGeometry(0.58, 0.05, 10, 40, Math.PI), M.accentDark), 0, Math.PI / 2),
-  );
-  helmet.position.set(-0.45, 0, 0.35);
-  const drill = group(
-    rot(cyl(0.24, 0.85, M.accent, 0, 1.15), 0, 0, Math.PI / 2), rot(cyl(0.245, 0.22, M.dark, -0.42, 1.15), 0, 0, Math.PI / 2),
-    rot(cyl(0.2, 0.26, M.dark, 0.54, 1.15, 0, 0.1), 0, 0, -Math.PI / 2), rot(cyl(0.035, 0.5, M.steel, 0.86, 1.15), 0, 0, Math.PI / 2),
-    rot(box(0.27, 0.75, 0.27, M.dark, -0.14, 0.68, 0, 0.1), 0, 0, -0.12), box(0.62, 0.26, 0.4, M.accent, -0.18, 0.15, 0, 0.06),
-  );
-  drill.position.set(0.3, 0, -0.35);
-  return group(helmet, drill);
+  // каска: купол, рёбра, козырёк, ремень
+  const dome: number[][] = [];
+  for (let i = 0; i <= 24; i++) { const a = (i / 24) * (Math.PI / 2); dome.push([0.5 * Math.cos(a) ** 0.85, 0.47 * Math.sin(a)]); }
+  const shell = group(lathe([[0.47, 0], [0.525, -0.01], [0.53, 0.02], [0.5, 0.035], ...dome.slice(2)], T.abs(), 72));
+  for (const [z, r] of [[0, 0.028], [-0.12, 0.018], [0.12, 0.018]]) {
+    const c: number[][] = [];
+    for (let i = 3; i <= 21; i++) { const a = (i / 24) * Math.PI, y = 0.47 * Math.sin(a), k = Math.sqrt(Math.max(0, (0.5 * Math.abs(Math.cos(a)) ** 0.85) ** 2 - z * z)); c.push([Math.sign(Math.cos(a)) * k, y * (1 - z * z * 1.6) + 0.004, z]); }
+    shell.add(tube(c, r, T.abs(), 60));
+  }
+  const brim = new THREE.Shape(); brim.absellipse(0.06, 0, 0.62, 0.5, -1.45, 1.45, false);
+  shell.add(at(rot(mesh(new THREE.ExtrudeGeometry(brim, { depth: 0.012, bevelSize: 0.012, bevelThickness: 0.01, bevelSegments: 3, curveSegments: 40 }), T.abs()), -Math.PI / 2, 0.09), 0.02, -0.01, 0));
+  for (const s of [-1, 1]) shell.add(box(0.13, 0.06, 0.03, M.plastic, 0, 0.07, s * 0.5, 0.012));
+  shell.scale.set(1.18, 1.12, 1);
+  const drill = ready("drill", 1.32);
+  return group(at(rot(shell, 0, -0.75), -0.45, 0.09, 0.42), at(rot(drill, 0, 0.35), 0.38, 0, -0.32));
 }
 function office() {
-  const printer = group(box(1.3, 0.62, 0.85, M.white, 0, 0.35, 0, 0.09), box(1.0, 0.12, 0.6, M.dark, 0, 0.68, -0.05, 0.04), box(0.85, 0.05, 0.5, M.light, 0, 0.2, 0.55, 0.01), box(0.8, 0.02, 0.42, M.white, 0, 0.24, 0.58, 0.005), box(0.18, 0.06, 0.02, M.accent, 0.45, 0.5, 0.43, 0.005));
-  printer.position.set(-0.2, 0, -0.45);
-  const screen = rot(group(box(1.0, 0.68, 0.05, M.dark, 0, 0.34, 0, 0.03), box(0.92, 0.58, 0.01, M.accent, 0, 0.35, 0.026, 0.003), box(0.5, 0.05, 0.012, M.white, -0.13, 0.48, 0.03, 0.003), box(0.34, 0.05, 0.012, M.white, -0.21, 0.37, 0.03, 0.003)), -0.3);
-  screen.position.set(0, 0.06, -0.3);
-  const laptop = rot(group(box(1.02, 0.06, 0.7, M.steel, 0, 0.03, 0, 0.025), box(0.85, 0.015, 0.34, M.dark, 0, 0.063, -0.08, 0.005), screen), 0, -0.25);
-  laptop.position.set(0.4, 0, 0.6);
-  return group(printer, laptop);
+  const body = mat("#e9ebec", 0.42), panelM = mat("#2b2f35", 0.4);
+  const printer = group(box(1.15, 0.36, 0.86, body, 0, 0.2, 0, 0.045), box(1.15, 0.16, 0.86, panelM, 0, 0.47, 0, 0.03), box(1.17, 0.11, 0.88, body, 0, 0.61, 0, 0.045), box(0.9, 0.09, 0.62, body, -0.06, 0.7, -0.08, 0.04));
+  printer.add(box(0.76, 0.015, 0.3, panelM, -0.05, 0.44, 0.45, 0.005), box(0.64, 0.008, 0.36, M.paper, -0.05, 0.455, 0.44, 0.002), box(0.9, 0.09, 0.02, panelM, 0, 0.1, 0.425, 0.01), box(0.3, 0.02, 0.02, M.alu, 0, 0.12, 0.44, 0.008));
+  printer.add(at(rot(group(box(0.3, 0.02, 0.18, panelM, 0, 0, 0, 0.01), box(0.17, 0.004, 0.11, T.screen(), -0.04, 0.012, 0, 0.002), cyl(0.018, 0.012, M.accent, 0.1, 0.012, 0)), 0.55), 0.38, 0.6, 0.47));
+  // ноутбук: алюминиевый корпус, клавиши, светящийся экран
+  const lap = group(box(1.0, 0.035, 0.68, M.alu, 0, 0.02, 0, 0.016), box(0.86, 0.004, 0.32, M.plastic, 0, 0.037, -0.1, 0.002), box(0.3, 0.003, 0.19, M.steel, 0, 0.038, 0.2, 0.001));
+  const keys = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.01, 0.05), M.dark, 70), k = new THREE.Matrix4();
+  for (let i = 0; i < 70; i++) keys.setMatrixAt(i, k.makeTranslation(-0.39 + (i % 14) * 0.06, 0.043, -0.22 + Math.floor(i / 14) * 0.06));
+  lap.add(keys);
+  const lid = group(box(1.0, 0.66, 0.018, M.alu, 0, 0.33, 0, 0.008), box(0.97, 0.63, 0.006, M.plastic, 0, 0.33, 0.009, 0.003), mesh(new THREE.PlaneGeometry(0.92, 0.575), T.screen(), 0, 0.337, 0.0135));
+  lap.add(at(rot(lid, -0.32), 0, 0.035, -0.33), rot(cyl(0.012, 0.7, M.plastic, 0, 0.035, -0.33), 0, 0, Math.PI / 2));
+  return group(at(printer, -0.42, 0, -0.45), at(rot(lap, 0, 0.3), 0.6, 0, 0.62));
 }
 
 /** Порядок совпадает с категориями в content/categories.ts */
 export const goods = {
-  "steny-i-kladka": walls,
-  "suhie-smesi-i-himiya": mixes,
-  "uteplenie-i-gidroizolyaciya": insulation,
-  "inzhenernye-sistemy": pipes,
-  "elektrika-i-osveschenie": electric,
-  otdelka: finishing,
-  "instrument-i-specodezhda": tools,
-  "orgtehnika-i-kompyutery": office,
+  "steny-i-kladka": () => bake(walls()),
+  "suhie-smesi-i-himiya": () => bake(mixes()),
+  "uteplenie-i-gidroizolyaciya": () => bake(insulation()),
+  "inzhenernye-sistemy": () => bake(pipes()),
+  "elektrika-i-osveschenie": () => bake(electric()),
+  otdelka: () => bake(finishing()),
+  "instrument-i-specodezhda": () => bake(tools()),
+  "orgtehnika-i-kompyutery": () => bake(office()),
 };
 
-/** Места товаров в кузове. Порядок тот же, что у words в content/ru.ts и uz.ts */
-const LOAD: [keyof typeof goods, number, number][] = [
-  ["steny-i-kladka", -2.75, -0.55], ["inzhenernye-sistemy", -1.35, -0.55], ["elektrika-i-osveschenie", 0.05, -0.55], ["uteplenie-i-gidroizolyaciya", 1.35, -0.5],
-  ["instrument-i-specodezhda", -2.75, 0.62], ["otdelka", -1.35, 0.62], ["suhie-smesi-i-himiya", 0.05, 0.62], ["orgtehnika-i-kompyutery", 1.35, 0.6],
+/** Места товаров в кузове: x, z, размер, поворот. Порядок тот же, что у words в content/ru.ts и uz.ts */
+const LOAD: [keyof typeof goods, number, number, number, number][] = [
+  ["steny-i-kladka", -2.8, -0.45, 0.78, 0], ["inzhenernye-sistemy", -1.3, -0.5, 0.86, 0], ["elektrika-i-osveschenie", 0.12, -0.5, 0.78, 0], ["uteplenie-i-gidroizolyaciya", 1.38, -0.5, 0.82, 0],
+  ["instrument-i-specodezhda", -2.75, 0.72, 0.6, 0], ["otdelka", -1.35, 0.72, 0.62, 0], ["suhie-smesi-i-himiya", 0.05, 0.5, 0.6, 0], ["orgtehnika-i-kompyutery", 1.4, 0.68, 0.66, 0],
 ];
 
-export function truck() {
-  const body = group();
-  // рама и кузов
-  body.add(box(8.2, 0.22, 1.1, M.black, 0.6, 0.72, 0), box(5.9, 0.16, 2.6, M.accent, -0.75, 0.98, 0));
-  for (const z of [-1.27, 1.27]) body.add(box(5.9, 0.36, 0.07, M.accent, -0.75, 1.2, z, 0.02));
-  body.add(box(0.08, 0.36, 2.6, M.accent, -3.68, 1.2, 0, 0.02), box(0.12, 1.75, 2.6, M.white, 2.18, 1.9, 0));
-  // кабина
-  const s = new THREE.Shape([[0, 0], [2.05, 0], [2.05, 0.95], [1.62, 2.1], [0, 2.1]].map(([x, y]) => new THREE.Vector2(x, y)));
-  const cab = mesh(new THREE.ExtrudeGeometry(s, { depth: 2.3, bevelSize: 0.1, bevelThickness: 0.1, bevelSegments: 5 }), M.white, 2.45, 0.78, -1.15);
-  const w = new THREE.Shape([[0.55, 1.05], [1.72, 1.05], [1.42, 1.86], [0.55, 1.86]].map(([x, y]) => new THREE.Vector2(x, y)));
-  const sideGlass = (z: number) => mesh(new THREE.ExtrudeGeometry(w, { depth: 0.02, bevelEnabled: false }), M.glass, 2.45, 0.78, z);
-  const wind = rot(box(0.04, 1.02, 2.0, M.glass, 4.41, 2.36, 0, 0.02), 0, 0, Math.atan2(0.43, 1.15));
-  body.add(cab, sideGlass(1.25), sideGlass(-1.27), wind);
-  body.add(box(0.2, 0.3, 2.5, M.dark, 4.6, 0.82, 0, 0.06), box(0.05, 0.34, 1.2, M.dark, 4.6, 1.3, 0, 0.02));
-  for (const z of [-0.9, 0.9]) body.add(box(0.06, 0.24, 0.42, M.glow, 4.6, 1.3, z, 0.03));
-  for (const z of [-1.36, 1.36]) body.add(box(0.1, 0.42, 0.2, M.dark, 4.15, 2.2, z, 0.04), box(0.26, 0.05, 0.03, M.dark, 3.4, 1.6, z * 0.93, 0.01), box(1.95, 0.12, 0.03, M.accent, 3.45, 1.28, z * 0.925, 0.01));
-  // колёса
-  const wheels: THREE.Object3D[] = [];
-  for (const x of [-2.4, -1.25, 3.45]) for (const z of [-1.05, 1.05]) {
-    const o = Math.sign(z);
-    const wheel = group(rot(cyl(0.54, 0.42, M.black), Math.PI / 2), ring(0.46, 0.09, M.black, 0, 0, 0.16 * o), rot(cyl(0.3, 0.05, M.steel, 0, 0, 0.21 * o), Math.PI / 2), rot(cyl(0.1, 0.09, M.accent, 0, 0, 0.23 * o), Math.PI / 2));
-    for (let i = 0; i < 5; i++) wheel.add(rot(cyl(0.035, 0.07, M.dark, Math.cos(i * 1.257) * 0.2, Math.sin(i * 1.257) * 0.2, 0.22 * o), Math.PI / 2));
-    wheel.scale.setScalar(0.84);
-    wheel.position.set(x, 0.47, z);
-    wheels.push(wheel);
-  }
-  const items = LOAD.map(([key, x, z]) => {
+export async function truck(pause: () => Promise<unknown> = async () => {}) {
+  const { body, wheels } = await truckParts(pause);
+  const items: THREE.Group[] = [];
+  for (const [key, x, z, size, turn] of LOAD) {
+    await pause();
     const item = goods[key]();
+    item.scale.setScalar(size);
+    item.rotation.y = turn;
     const wrap = group(item);
-    // Задний ряд стоит на ящиках, чтобы его было видно за передним
-    item.scale.setScalar(z < 0 ? 0.86 : 0.7);
-    if (z < 0) { item.position.y = 0.62; wrap.add(box(1.34, 0.6, 1.1, M.grey, 0, 0.3, 0, 0.04)); }
-    wrap.position.set(x, 1.06, z);
-    return wrap;
-  });
+    // Мелкие товары переднего ряда стоят на коробках, чтобы их было видно над бортом
+    if (key === "instrument-i-specodezhda" || key === "orgtehnika-i-kompyutery" || key === "otdelka") {
+      item.position.y = 0.4;
+      for (const s of [-1, 1]) { const b = ready("box", 0.66); b.scale.y = 0.4 / 0.43; b.rotation.y = Math.PI / 2 * (s > 0 ? 1 : -1); wrap.add(at(group(b), s * 0.34, 0, 0)); }
+    }
+    items.push(at(wrap, x, DECK, z));
+  }
   body.add(...items);
   return { root: group(body, ...wheels), body, wheels, items };
 }
 
-const paper = (m: Mat) => group(box(1.5, 0.05, 2, M.white, 0, 0, 0, 0.02), ...[-0.55, -0.2, 0.15].map((z, i) => box(i === 2 ? 0.6 : 0.95, 0.02, 0.09, m, i === 2 ? -0.07 : 0.1, 0.035, z, 0.008)));
+/** Новая коробка с наклейкой */
+const carton = (w: number, h: number, d: number) => {
+  const g = group(block(w, h, d, T.kraft(), 0, h / 2, 0, 0.02, 0.8), box(w + 0.006, 0.012, 0.2, T.tape(), 0, h - 0.002, 0, 0.004), box(w + 0.006, h * 0.24, 0.2, T.tape(), 0, h * 0.885, 0, 0.003));
+  return g.add(mesh(new THREE.PlaneGeometry(w * 0.56, w * 0.28), T.sticker(), -w * 0.12, h * 0.42, d / 2 + 0.004), mesh(new THREE.BoxGeometry(w * 0.985, 0.004, 0.012), M.dark, 0, h + 0.003, 0));
+};
+const sheet = once(() => mat("#ffffff", 0.85, 0, { map: canvas(768, 1024, (c) => {
+  c.fillStyle = "#fbfaf7"; c.fillRect(0, 0, 768, 1024); c.fillStyle = "#1b1e22"; c.fillRect(70, 80, 300, 34); c.fillStyle = "#ff5a00"; c.fillRect(70, 130, 120, 10);
+  for (let i = 0; i < 9; i++) { c.fillStyle = "#ff5a00"; c.fillRect(70, 205 + i * 68, 26, 26); c.fillStyle = "#8b929b"; c.fillRect(125, 210 + i * 68, 330 - (i % 3) * 60, 15); c.fillRect(560, 210 + i * 68, 110, 15); c.fillStyle = "#e2e5e8"; c.fillRect(70, 248 + i * 68, 620, 2); }
+}) }));
+const paper = () => group(box(1.5, 0.012, 2, M.paper, 0, 0, 0, 0.004), at(rot(mesh(new THREE.PlaneGeometry(1.49, 1.99), sheet()), -Math.PI / 2), 0, 0.0075, 0));
 const stand = (o: THREE.Object3D) => { const g = group(o); o.rotation.x = 1.15; o.position.y = 1; return g; };
 
 /** Картинки для шагов и для блока «Один вместо десяти» */
 export const props = {
-  "step-1": () => stand(group(box(1.75, 0.09, 2.3, M.accent, 0, -0.08, 0, 0.04), paper(M.grey), box(0.6, 0.14, 0.24, M.dark, 0, 0.05, -1, 0.05), ...[-0.55, -0.2, 0.15].map((z) => box(0.16, 0.03, 0.16, M.accent, -0.55, 0.04, z, 0.02)))),
+  "step-1": () => stand(group(block(1.75, 0.05, 2.35, T.oak(), 0, -0.04, 0, 0.02, 0.5), paper(), box(0.62, 0.05, 0.2, M.chrome, 0, 0.03, -1, 0.02), rot(cyl(0.035, 0.5, M.chrome, 0, 0.07, -1.05), 0, 0, Math.PI / 2))),
   "step-2": () => {
-    const crate = group(box(1.3, 1.1, 1.1, M.accent, 0, 0.55, 0, 0.06), box(0.26, 1.11, 1.11, M.white, 0, 0.555, 0, 0.05));
-    const lens = group(ring(0.46, 0.08, M.dark), rot(cyl(0.42, 0.02, new THREE.MeshStandardMaterial({ color: "#dfeaf5", roughness: 0.05, transparent: true, opacity: 0.45 })), Math.PI / 2), rot(cyl(0.08, 0.8, M.dark, 0.62, -0.62), 0, 0, Math.PI / 4));
-    lens.position.set(0.42, 1.05, 0.95);
-    return group(crate, lens);
+    const lens = group(ring(0.46, 0.045, M.chrome), rot(cyl(0.44, 0.03, new THREE.MeshPhysicalMaterial({ color: "#e4eef6", roughness: 0.02, clearcoat: 1, transparent: true, opacity: 0.3 })), Math.PI / 2), rot(cyl(0.05, 0.16, M.chrome, 0.38, -0.38), 0, 0, Math.PI / 4), rot(cyl(0.075, 0.72, M.plastic, 0.68, -0.68), 0, 0, Math.PI / 4));
+    return group(carton(1.6, 1.25, 1.35), at(lens, 0.42, 1.05, 0.98));
   },
   "step-3": () => {
-    const seal = group(cyl(0.28, 0.06, M.accent, 0.4, 0.05, 0.65), cyl(0.2, 0.08, M.accentDark, 0.4, 0.05, 0.65));
-    const pen = rot(group(cyl(0.06, 1.2, M.dark), cyl(0.06, 0.2, M.accent, 0, 0.6), mesh(new THREE.ConeGeometry(0.06, 0.2, 24), M.steel, 0, -0.7)), 0, 0, 0);
-    pen.children[2].rotation.x = Math.PI;
-    pen.position.set(-0.35, 0.72, 0.62);
+    const seal = group(cyl(0.26, 0.012, M.accent, 0.4, 0.012, 0.65), rot(ring(0.2, 0.012, M.accentDark, 0.4, 0.02, 0.65), Math.PI / 2));
+    const pen = group(cyl(0.05, 1.0, paint("#16181b")), cyl(0.05, 0.05, M.chrome, 0, -0.1, 0, 0.053), rot(cyl(0.05, 0.2, M.chrome, 0, -0.6, 0, 0.008), Math.PI), box(0.02, 0.4, 0.02, M.chrome, 0.06, 0.28), cyl(0.05, 0.03, M.chrome, 0, 0.5));
     pen.rotation.z = 0.55;
-    return stand(group(paper(M.dark), seal, pen));
+    return stand(group(paper(), seal, at(pen, -0.35, 0.72, 0.62)));
   },
-  "step-4": () => truck().root,
+  "step-4": async () => (await truck()).root,
   one: () => {
-    const g = group(box(1.7, 1.5, 1.7, M.accent, 0, 0.75, 0, 0.08), box(0.34, 1.51, 1.71, M.white, 0, 0.755, 0, 0.07));
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2 + 0.2;
-      g.add(rot(box(0.5, 0.5, 0.5, i % 2 ? M.grey : M.light, Math.cos(a) * 2.15, 0.25, Math.sin(a) * 2.15, 0.05), 0, -a + 0.3));
-    }
+    const g = group(carton(2.0, 1.6, 1.7));
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 + 0.2; g.add(at(rot(ready("box", 0.72), 0, -a + rnd(0, 2)), Math.cos(a) * 2.2, 0, Math.sin(a) * 2.2)); }
     return g;
   },
 };
 
 /** Свет, общий для живой сцены и картинок */
 export function addLights(scene: THREE.Scene, shadow = 1024) {
-  const key = new THREE.DirectionalLight("#ffffff", 2.1);
+  const key = new THREE.DirectionalLight("#fff6ea", 2.6);
   key.position.set(4, 9, 7);
   key.castShadow = true;
   key.shadow.mapSize.set(shadow, shadow);
-  key.shadow.radius = 5;
-  key.shadow.bias = -0.0006;
-  key.shadow.normalBias = 0.03;
-  Object.assign(key.shadow.camera, { left: -8, right: 8, top: 7, bottom: -4, near: 1, far: 26 });
-  const rim = new THREE.DirectionalLight("#ffc79a", 1);
+  key.shadow.radius = 4;
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.02;
+  Object.assign(key.shadow.camera, { left: -6.5, right: 6.5, top: 5.5, bottom: -4, near: 1, far: 26 });
+  const rim = new THREE.DirectionalLight("#ffd2ad", 1.2);
   rim.position.set(-7, 4, -6);
   scene.add(key, rim);
 }

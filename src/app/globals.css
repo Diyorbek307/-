@@ -54,6 +54,9 @@
    Пока сцена не загрузилась или 3D недоступно, сразу видна последняя фраза. */
 .stage { background: radial-gradient(60rem 34rem at 78% 58%, #4a2a18 0%, #2a2320 38%, transparent 72%), var(--color-graphite); }
 .scene-mask { mask-image: linear-gradient(to right, transparent 4%, #000 20%); }
+.hero-poster { animation: drive-in 1300ms var(--ease-out-strong); }
+[data-play] .hero-poster { opacity: 0; transition: opacity 0s 480ms; }
+@keyframes drive-in { from { transform: translateX(-115%); } }
 .word, .word-last { grid-area: 1 / 1; }
 .word { opacity: 0; }
 [data-play] .word { animation: word-pass 360ms linear; }

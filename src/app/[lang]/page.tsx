@@ -30,8 +30,8 @@ export default async function Home(props: Props) {
               <span aria-hidden="true" className="flex flex-wrap gap-x-[0.28em]">
                 <span>{h.wordsPrefix}</span>
                 <span className="grid whitespace-nowrap">
-                  {h.words.map((w, i) => <span key={w} className="word" style={{ animationDelay: `${1100 + i * 360}ms` }}>{w}</span>)}
-                  <span className="word-last" style={{ animationDelay: `${1100 + h.words.length * 360}ms` }}>{h.wordsFinal}</span>
+                  {h.words.map((w, i) => <span key={w} className="word" style={{ animationDelay: `${450 + i * 360}ms` }}>{w}</span>)}
+                  <span className="word-last" style={{ animationDelay: `${450 + h.words.length * 360}ms` }}>{h.wordsFinal}</span>
                 </span>
               </span>
             </p>

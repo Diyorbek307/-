@@ -178,6 +178,7 @@ cd entertrade && git pull && npm ci && npm run build && pm2 restart entertrade
 
 - `npm test`: тесты. Сначала выполните `npm run build`, настоящий Telegram не нужен.
 - `npm run typecheck`: проверка типов.
-- 3D-модели собраны из простых форм в `src/three/models.ts`. После изменений обновите картинки: `node tools/render3d.mjs` (нужен Edge или Chrome).
-- Живая сцена первого экрана: `src/three/heroScene.ts`. Если 3D на устройстве недоступно, показывается картинка.
+- 3D-модели: товары в `src/three/models.ts`, грузовик в `src/three/truck.ts`, фактуры в `src/three/textures.ts`. После изменений обновите картинки: `node tools/render3d.mjs` (нужен Edge или Chrome).
+- Мешок, коробка, дрель и фитинги в `public/3d/models` взяты с [Poly Haven](https://polyhaven.com/models), лицензия CC0: можно использовать в коммерции без указания автора.
+- Живая сцена первого экрана: `src/three/heroScene.ts`. Сначала въезжает картинка `public/3d/hero.webp`, потом её незаметно заменяет 3D. Если 3D на устройстве недоступно, показывается картинка.
 - При сборке нужен интернет: шрифты скачиваются с Google и дальше раздаются с вашего сайта.
