@@ -63,6 +63,23 @@ export const pipe = (R: number, inner: number, length: number, m: THREE.Material
   return at(p, x, y, z);
 };
 
+/** Готовит материалы сцены по одному, отдавая ход странице: иначе она замирает на пару секунд */
+export async function warm(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, pause: () => Promise<unknown>) {
+  renderer.debug.checkShaderErrors = false; // чтение журнала ошибок заставляет ждать видеокарту
+  const seen = new Set<THREE.Material>(), list: THREE.Mesh[] = [], maps = new Set<THREE.Texture>();
+  scene.traverse((o) => { if (o instanceof THREE.Mesh && !seen.has(o.material)) { seen.add(o.material); list.push(o); } });
+  for (const o of list) {
+    const shell = o instanceof THREE.InstancedMesh ? new THREE.InstancedMesh(o.geometry, o.material, 1) : new THREE.Mesh(o.geometry, o.material);
+    if (o instanceof THREE.InstancedMesh && o.instanceColor) (shell as THREE.InstancedMesh).setColorAt(0, new THREE.Color());
+    shell.receiveShadow = o.receiveShadow;
+    renderer.compile(shell, camera, scene);
+    for (const m of Object.values(o.material)) if (m instanceof THREE.Texture) maps.add(m);
+    await pause();
+  }
+  await renderer.compileAsync(scene, camera);
+  for (const map of maps) { renderer.initTexture(map); await pause(); }
+}
+
 /** Склеивает неподвижные детали с одним материалом: видеокарте намного легче */
 export function bake(root: THREE.Object3D) {
   root.updateMatrixWorld(true);

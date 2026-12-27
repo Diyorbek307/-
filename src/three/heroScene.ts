@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { addLights, loadModels, truck } from "./models.ts";
+import { warm } from "./kit.ts";
 import { DECK, WHEEL } from "./truck.ts";
 
 export { loadModels };
@@ -97,7 +98,7 @@ export async function startScene(holder: HTMLElement, still: boolean, poster?: (
     camera.aspect = w / h;
     camera.zoom = Math.min(1, (camera.aspect * FRAME.height) / FRAME.width);
     camera.updateProjectionMatrix();
-    draw();
+    if (ready) draw(); // до готовности рисовать рано: страница замрёт
   };
 
   const stop = new AbortController();
@@ -125,11 +126,7 @@ export async function startScene(holder: HTMLElement, still: boolean, poster?: (
   sized.observe(holder);
   resize();
   // Сначала рисуем невидимый кадр со всеми товарами: видеокарта загружает фактуры. Потом включаем часы.
-  await renderer.compileAsync(scene, camera);
-  // Фактуры загружаем по одной, чтобы страница не замирала
-  const maps = new Set<THREE.Texture>();
-  scene.traverse((o) => { if (o instanceof THREE.Mesh) for (const v of Object.values(o.material)) if (v instanceof THREE.Texture) maps.add(v); });
-  for (const map of maps) { renderer.initTexture(map); await pause(); }
+  await warm(renderer, scene, camera, pause);
   const start = time;
   time = END;
   draw();
