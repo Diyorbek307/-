@@ -1,0 +1,79 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import type { Lang } from "@content/index.ts";
+import type { Dictionary } from "@content/ru.ts";
+import { Logo } from "./Logo";
+
+type Props = { lang: Lang; nav: Dictionary["nav"]; request: string; phone: string };
+
+export function Header({ lang, nav, request, phone }: Props) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [pathname]);
+
+  const links = [
+    { href: `/${lang}/catalog`, label: nav.catalog },
+    { href: `/${lang}/about`, label: nav.about },
+    { href: `/${lang}/contacts`, label: nav.contacts },
+  ];
+  const current = (href: string) => (pathname === href ? "page" : pathname.startsWith(href + "/") ? "true" : undefined);
+  const switchTo = (l: Lang) => pathname.replace(/^\/(ru|uz)(?=\/|$)/, `/${l}`);
+
+  return (
+    <header
+      className="sticky top-0 z-40 border-b border-line bg-white"
+      onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+    >
+      <div className="wrap flex h-16 items-center gap-4 lg:gap-8">
+        <Link href={`/${lang}`} aria-label={`ENTERTRADE, ${nav.home}`} className="mr-auto py-2">
+          <Logo />
+        </Link>
+        <nav aria-label={nav.main} className="hidden lg:block">
+          <ul className="flex gap-7">
+            {links.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} aria-current={current(l.href)} className="block border-b-2 border-transparent py-2 hover:border-accent aria-[current]:border-accent">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <a href={`tel:${phone.replace(/\s/g, "")}`} className="hidden whitespace-nowrap font-semibold hover:underline lg:block">{phone}</a>
+        <div role="group" aria-label={nav.lang} className="flex border border-graphite text-sm font-semibold">
+          {(["ru", "uz"] as const).map((l) => (
+            <Link
+              key={l}
+              href={switchTo(l)}
+              scroll={false}
+              hrefLang={l === "uz" ? "uz-Cyrl" : "ru"}
+              lang={l === "uz" ? "uz-Cyrl" : "ru"}
+              aria-current={l === lang ? "true" : undefined}
+              aria-label={l === "ru" ? "Русский" : "Ўзбекча"}
+              className="grid h-10 w-10 place-items-center hover:bg-paper aria-[current]:bg-graphite aria-[current]:text-white"
+            >
+              {l === "ru" ? "Ру" : "Ўз"}
+            </Link>
+          ))}
+        </div>
+        <a href="#request" className="btn-accent hidden min-h-11 py-2 lg:inline-flex">{request}</a>
+        <button type="button" aria-expanded={open} aria-controls="menu" aria-label={nav.menu} onClick={() => setOpen(!open)} className="-mr-2 grid size-11 place-items-center lg:hidden">
+          <svg viewBox="0 0 24 24" className="size-7" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+            <path d={open ? "M5 5l14 14M19 5L5 19" : "M3 6h18M3 12h18M3 18h18"} />
+          </svg>
+        </button>
+      </div>
+      <nav id="menu" aria-label={nav.menu} hidden={!open} className="border-t border-line lg:hidden">
+        <ul className="wrap py-2">
+          {links.map((l) => (
+            <li key={l.href} className="border-b border-line last:border-0">
+              <Link href={l.href} aria-current={current(l.href)} onClick={() => setOpen(false)} className="block py-4 font-display text-3xl font-extrabold">{l.label}</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+  );
+}

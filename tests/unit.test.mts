@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import { mkdtemp, readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { contentMatches, safeFileName } from "../src/lib/fileCheck.ts";
+import { allow } from "../src/lib/rateLimit.ts";
+import { dateKey, nextNumber } from "../src/lib/storage.ts";
+import { buildMessage, splitText } from "../src/lib/telegram.ts";
+import { checkFileMeta, normalizePhone, parseRequest, validateRequest } from "../src/lib/validation.ts";
+
+const valid = { phone: "+998 98 273 16 10", consent: true, comment: "Нужен цемент", items: [] };
+const check = (patch: object, file = false) => validateRequest(parseRequest({ ...valid, ...patch }), file);
+
+test("телефон", () => {
+  for (const ok of ["+998 98 273 16 10", "998982731610", "98 273-16-10", "(98) 273 16 10"]) assert.equal(normalizePhone(ok), "+998982731610");
+  for (const bad of ["", "+998 ", "+7 900 123 45 67", "98273161", "abc982731610"]) assert.equal(normalizePhone(bad), null);
+});
+
+test("обязательные поля", () => {
+  assert.deepEqual(check({}), {});
+  assert.equal(check({ comment: "" }).content, "content");
+  assert.deepEqual(check({ comment: "" }, true), {});
+  assert.deepEqual(check({ comment: "", items: [{ name: "Кирпич", qty: "", unit: "pcs" }] }), {});
+  assert.equal(check({ consent: false }).consent, "consent");
+  assert.equal(check({ consent: "true" }).consent, "consent");
+});
+
+test("позиции", () => {
+  assert.equal(check({ items: [{ name: "", qty: "5" }] })["item-0-name"], "itemName");
+  for (const qty of ["0", "-1", "abc", "1e5"]) assert.equal(check({ items: [{ name: "А", qty }] })["item-0-qty"], "itemQty");
+  assert.deepEqual(check({ items: [{ name: "А", qty: "2,5" }] }), {});
+  assert.equal(check({ items: Array(51).fill({ name: "А" }) }).content, "tooManyItems");
+  assert.equal(parseRequest({ name: "А\nТелефон: 1" }).name, "А Телефон: 1");
+});
+
+test("файлы", () => {
+  assert.equal(checkFileMeta({ name: "a.exe", size: 1 }), "fileType");
+  assert.equal(checkFileMeta({ name: "pdf", size: 1 }), "fileType");
+  assert.equal(checkFileMeta({ name: "a.pdf", size: 10 * 1024 * 1024 + 1 }), "fileSize");
+  assert.equal(checkFileMeta({ name: "a.pdf", size: 0 }), "fileEmpty");
+  assert.ok(contentMatches("a.PDF", Buffer.from("%PDF-1.7")));
+  assert.ok(!contentMatches("a.pdf", Buffer.from("MZ программа")));
+  assert.ok(!contentMatches("a.xlsx", Buffer.from("PK\x03\x04word/document.xml", "latin1")));
+  assert.equal(safeFileName("../../спи<сок>.xlsx"), "__.._спи_сок_.xlsx");
+});
+
+test("номер: по порядку, без повторов, день по Самарканду", async () => {
+  process.env.DATA_DIR = await mkdtemp(path.join(tmpdir(), "et-"));
+  const day = new Date("2026-12-26T20:00:00Z"); // в Самарканде уже 27-е
+  assert.equal(dateKey(day), "20261227");
+  const numbers = await Promise.all(Array.from({ length: 12 }, () => nextNumber(day)));
+  assert.equal(numbers[0], "ET-20261227-001");
+  assert.equal(numbers[11], "ET-20261227-012");
+  assert.equal(new Set(numbers).size, 12);
+  assert.equal(await nextNumber(new Date("2026-12-28T10:00:00Z")), "ET-20261228-001");
+  assert.equal(JSON.parse(await readFile(path.join(process.env.DATA_DIR, "counter.json"), "utf8")).count, 1);
+});
+
+test("ограничение частоты", () => {
+  const t = 1e12;
+  for (let i = 0; i < 5; i++) assert.ok(allow("x", 5, t + i));
+  assert.ok(!allow("x", 5, t + 10));
+  assert.ok(allow("x", 5, t + 11 * 60 * 1000));
+});
+
+test("сообщение", () => {
+  const text = buildMessage("ET-1", parseRequest({ ...valid, items: [{ name: "Газоблок", qty: "10", unit: "m3" }, { name: "", qty: "" }] }), "uz");
+  assert.match(text, /1\. Газоблок: 10 м³/);
+  assert.match(text, /Телефон: \+998 98 273 16 10/);
+  const long = Array(500).fill("строка с текстом").join("\n");
+  assert.ok(splitText(long).every((p) => p.length <= 4000));
+  assert.equal(splitText(long).join("\n"), long);
+});

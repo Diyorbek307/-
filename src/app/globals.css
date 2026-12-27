@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --color-graphite: #1b1e22;
+  --color-graphite-2: #2b3036;
+  --color-steel: #59616b;
+  --color-line: #d3d7dc;
+  --color-field: #7d8690;
+  --color-paper: #f2f3f5;
+  --color-accent: #ff5a00;
+  --color-accent-dark: #e65100;
+  --color-danger: #b91414;
+  --font-sans: var(--font-golos), system-ui, sans-serif;
+  --font-display: var(--font-condensed), "Arial Narrow", sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-white font-sans text-graphite antialiased; -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3 { @apply font-display font-extrabold; text-wrap: balance; letter-spacing: -0.015em; }
+  :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+  [id] { scroll-margin-top: 5rem; }
+  button { cursor: pointer; }
+  ::selection { background: var(--color-accent); color: var(--color-graphite); }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, ::before, ::after { transition: none !important; animation: none !important; }
+  }
+}
+
+@utility wrap { @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8; }
+@utility h-page { @apply text-[2.75rem] leading-[0.98] sm:text-6xl lg:text-7xl; }
+@utility h-section { @apply text-4xl leading-none sm:text-5xl lg:text-6xl; }
+@utility btn {
+  @apply inline-flex min-h-13 items-center justify-center gap-2 px-6 py-3 text-center text-base font-semibold transition-colors touch-manipulation;
+}
+@utility btn-accent { @apply btn bg-accent text-graphite hover:bg-graphite hover:text-white; }
+@utility btn-line { @apply btn border-2 border-graphite text-graphite hover:bg-graphite hover:text-white; }
+@utility field {
+  @apply block h-12 w-full min-w-0 rounded-none border border-field bg-white px-3 text-base text-graphite placeholder:text-steel;
+  &[aria-invalid="true"] { @apply border-danger bg-[#fff5f4]; }
+}
+@utility link { @apply underline decoration-accent decoration-2 underline-offset-4 hover:bg-accent; }
