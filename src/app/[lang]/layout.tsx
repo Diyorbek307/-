@@ -31,7 +31,7 @@ export default async function Layout({ children, params }: { children: ReactNode
   };
   return (
     <html lang={t.htmlLang} className={fontClass} data-scroll-behavior="smooth">
-      <body className="pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <body className="pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0">
         <a href="#main" className="sr-only z-50 bg-graphite p-4 text-white focus:not-sr-only focus:fixed focus:left-2 focus:top-2">{t.skip}</a>
         <Header lang={lang} nav={t.nav} request={t.cta.request} phone={contacts.phone} />
         <main id="main" tabIndex={-1} className="outline-none">
@@ -50,9 +50,9 @@ export default async function Layout({ children, params }: { children: ReactNode
             ))}
           </ul>
         </footer>
-        <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-graphite bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
-          <a href={tel} className="grid h-16 place-items-center text-lg font-semibold active:bg-paper">{t.cta.call}</a>
-          <a href="#request" className="grid h-16 place-items-center bg-accent text-lg font-semibold active:bg-accent-dark">{t.cta.requestShort}</a>
+        <div className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-2 gap-1 rounded-full bg-white p-1.5 shadow-[0_12px_32px_-6px_rgb(27_30_34/0.45)] ring-1 ring-line lg:hidden">
+          <a href={tel} className="grid h-13 place-items-center rounded-full text-lg font-semibold active:bg-paper">{t.cta.call}</a>
+          <a href="#request" className="grid h-13 place-items-center rounded-full bg-accent text-lg font-semibold active:bg-accent-dark">{t.cta.requestShort}</a>
         </div>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, "\\u003c") }} />
       </body>

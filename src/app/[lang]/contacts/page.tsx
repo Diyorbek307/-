@@ -35,7 +35,7 @@ export default async function Contacts(props: Props) {
           </dl>
           <a href={`https://yandex.com/maps/?${point}`} target="_blank" rel="noopener noreferrer" className="btn-line mt-8 w-full sm:w-auto">{c.route}</a>
         </div>
-        <iframe src={`https://yandex.com/map-widget/v1/?${point}&lang=ru_RU`} title={c.mapTitle} loading="lazy" allowFullScreen className="h-[26rem] w-full border border-line bg-paper lg:h-[34rem]" />
+        <iframe src={`https://yandex.com/map-widget/v1/?${point}&lang=ru_RU`} title={c.mapTitle} loading="lazy" allowFullScreen className="h-[26rem] w-full rounded-[2rem] bg-paper lg:rounded-[3rem] lg:h-[34rem]" />
       </div>
     </>
   );

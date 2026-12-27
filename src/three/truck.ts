@@ -27,8 +27,8 @@ const half = (y: number) => 1.17 - 0.12 * Math.max(0, (y - 1.62) / 1.3) - 0.03 *
 
 /** Точка кузова кабины: q от 0 (зад правого борта) через 1 и 2 (углы лба) до 3 (зад левого борта) */
 function skin(q: number, y: number, out: THREE.Vector3) {
-  const R = 0.2, top = Math.max(0, (y - (ROOF - R)) / R), inset = R * (1 - Math.sqrt(Math.max(0, 1 - Math.min(1, top) ** 2)));
-  const F = nose(y) - inset, W = half(y) - inset, r = 0.26, k = q > 1.5 ? 3 - q : q, side = q > 1.5 ? -1 : 1;
+  const R = 0.42, top = Math.max(0, (y - (ROOF - R)) / R), inset = R * (1 - Math.sqrt(Math.max(0, 1 - Math.min(1, top) ** 2)));
+  const F = nose(y) - inset, W = half(y) - inset, r = 0.42, k = q > 1.5 ? 3 - q : q, side = q > 1.5 ? -1 : 1;
   let x: number, z: number;
   if (k < 0.86) { x = inset * 0.6 + (F - r - inset * 0.6) * (k / 0.86); z = W; }
   else if (k < 1.14) { const a = ((k - 0.86) / 0.28) * (Math.PI / 2); x = F - r + r * Math.sin(a); z = W - r + r * Math.cos(a); }
@@ -90,9 +90,9 @@ const seam = (c: CanvasRenderingContext2D, layer: string, pts: Pt[], r: number) 
 const ARCH: Pt = [1.03, WHEEL];
 const sideMaterial = once(() => cabMaterial((c, k) => {
   // дверь и линии кузова
-  seam(c, k, [[0.42, 0.98], [1.62, 0.98], [2.02, 1.45], [1.98, 1.72], [1.53, 2.76], [0.42, 2.76]], 0.09);
+  seam(c, k, [[0.42, 0.98], [1.62, 0.98], [2.02, 1.45], [1.98, 1.72], [1.53, 2.76], [0.42, 2.76]], 0.2);
   if (k !== "rough") { c.strokeStyle = k === "map" ? "rgba(90,96,104,.35)" : "#4a4a4a"; c.lineWidth = 8; c.beginPath(); c.moveTo(0, N - px(1.42 - 0.6)); c.lineTo(px(2.3), N - px(1.36 - 0.6)); c.stroke(); }
-  glass(c, k, [[0.52, 1.72], [1.86, 1.66], [1.48, 2.65], [0.52, 2.65]], 0.1, 0.03);
+  glass(c, k, [[0.52, 1.72], [1.86, 1.66], [1.48, 2.65], [0.52, 2.65]], 0.22, 0.03);
   if (k === "map") {
     c.fillStyle = "#14171b"; c.fillRect(px(1.52), N - px(2.62 - 0.6), 5, px(0.93)); // форточка
     c.fillStyle = "#f25500"; c.fillRect(0, N - px(1.22 - 0.6), N, px(0.075));
@@ -104,7 +104,7 @@ const sideMaterial = once(() => cabMaterial((c, k) => {
 }, true));
 const frontMaterial = once(() => cabMaterial((c, k) => {
   const m = 1.2;
-  glass(c, k, [[m - 1.03, 1.62], [m + 1.03, 1.62], [m + 0.9, 2.72], [m - 0.9, 2.72]], 0.12, 0.045);
+  glass(c, k, [[m - 1.03, 1.62], [m + 1.03, 1.62], [m + 0.9, 2.72], [m - 0.9, 2.72]], 0.24, 0.045);
   seam(c, k, [[m - 0.98, 1.12], [m + 0.98, 1.12], [m + 0.98, 1.5], [m - 0.98, 1.5]], 0.05);
   if (k === "map") { c.fillStyle = "#f25500"; c.fillRect(0, N - px(1.22 - 0.6), N, px(0.075)); }
 }, false));
@@ -114,13 +114,31 @@ const plate = once(() => mat("#ffffff", 0.45, 0, { map: canvas(512, 112, (c) => 
   c.fillStyle = "#16181b"; c.font = "800 74px Arial"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("ENTERTRADE", 256, 60, 460);
 }) }));
 
+/** Бампер идёт по изгибу кузова и заходит на бока */
+function bumper(m: THREE.Material) {
+  const pts: number[][] = [];
+  for (let i = 0; i <= 28; i++) { const p = skin(0.83 + (i / 28) * 1.34, 0.8, new THREE.Vector3()); pts.push([p.x, 0, p.z]); }
+  const parts = [tube(pts, 0.08, m, 60), ...[pts[0], pts[28]].map((p) => mesh(new THREE.SphereGeometry(0.08, 20, 14), m, p[0], 0, p[2]))];
+  for (const o of parts) { o.scale.y = 1.9; o.position.y = 0.76; }
+  return parts;
+}
 function cab() {
   const g = group(panel(0, 1, false, sideMaterial()), panel(1, 2, true, frontMaterial()), panel(2, 3, false, sideMaterial()));
   const white = paint("#f1f3f4");
   const cap = new THREE.Shape();
   for (let i = 0; i <= 120; i++) { const p = skin((i / 120) * 3, ROOF - 0.0006, new THREE.Vector3()); if (i) cap.lineTo(p.x, -p.z); else cap.moveTo(p.x, -p.z); }
   g.add(at(rot(mesh(new THREE.ShapeGeometry(cap), white), -Math.PI / 2), 0, ROOF - 0.001, 0));
-  g.add(box(0.05, 2.2, 2.2, white, 0.02, 1.78, 0, 0.02), box(1.9, 0.06, 1.9, M.chassis, 1.05, 0.99, 0));
+  // задняя стенка точно по контуру кабины
+  const wall: number[] = [], faces: number[] = [];
+  for (let i = 0; i <= 40; i++) {
+    const y = SILL + (ROOF - 0.0006 - SILL) * (i / 40);
+    for (const q of [0, 3]) { const p = skin(q, y, new THREE.Vector3()); wall.push(p.x, p.y, p.z); }
+    if (i < 40) { const o = i * 2; faces.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); }
+  }
+  const back = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(wall, 3)).setAttribute("uv", new THREE.Float32BufferAttribute(new Array(164).fill(0), 2)).setIndex(faces);
+  back.computeVertexNormals();
+  const whiteBack = paint("#f1f3f4", { side: THREE.DoubleSide });
+  g.add(mesh(back, whiteBack), box(1.9, 0.06, 1.9, M.chassis, 1.05, 0.99, 0));
   for (const s of [-1, 1]) {
     // арка колеса с чёрной накладкой
     g.add(ring(0.61, 0.032, M.plastic, ARCH[0], ARCH[1], s * 1.15, Math.PI));
@@ -141,8 +159,8 @@ function cab() {
       (cup.material as THREE.Material).side = THREE.DoubleSide;
       head.add(at(cup, 0, 0.01, z * s), mesh(new THREE.SphereGeometry(0.036, 20, 14), T.lamp(), 0.025, 0.01, z * s));
     }
-    g.add(at(rot(head, 0, -s * 0.13), 2.13, 1.27, s * 0.82));
-    g.add(at(rot(cyl(0.055, 0.03, T.lamp()), 0, 0, Math.PI / 2), 2.33, 0.74, s * 0.8), rot(at(ring(0.06, 0.012, M.chrome), 2.345, 0.74, s * 0.8), 0, Math.PI / 2));
+    g.add(at(rot(head, 0, -s * 0.3), 2.09, 1.27, s * 0.8));
+    g.add(at(rot(cyl(0.055, 0.03, T.lamp()), 0, 0, Math.PI / 2), 2.155, 0.76, s * 0.74), rot(at(ring(0.06, 0.012, M.chrome), 2.17, 0.76, s * 0.74), 0, Math.PI / 2));
     // дворники лежат на стекле
     const x = (y: number, z: number) => nose(y) - 0.075 * (z / 1.17) ** 2 + 0.03;
     const w = (y: number, z: number) => [x(y, z), y, z];
@@ -154,12 +172,11 @@ function cab() {
   for (let i = 0; i < 4; i++) g.add(box(0.04, 0.026, 1.0, i === 0 ? M.chrome : M.dark, 2.195, 1.37 - i * 0.066, 0, 0.01));
   [0.24, 0.17, 0.24].forEach((w, i) => g.add(box(0.02, 0.034, w, i === 1 ? T.board() : M.chrome, 2.225, 1.325 - i * 0.055, 0.12 - w / 2, 0.006)));
   // бампер, противотуманки, номер
-  g.add(box(0.28, 0.32, 2.34, white, 2.19, 0.75, 0, 0.09), box(0.06, 0.13, 1.3, M.plastic, 2.315, 0.69, 0, 0.03), box(0.3, 0.1, 2.2, M.plastic, 2.15, 0.52, 0, 0.04));
-  const number = mesh(new THREE.PlaneGeometry(0.56, 0.12), plate(), 2.348, 0.69, 0);
+  g.add(...bumper(white), box(0.06, 0.13, 1.1, M.plastic, 2.205, 0.71, 0, 0.03), box(0.3, 0.1, 1.9, M.plastic, 1.95, 0.55, 0, 0.045));
+  const number = mesh(new THREE.PlaneGeometry(0.56, 0.12), plate(), 2.238, 0.71, 0);
   g.add(rot(number, 0, Math.PI / 2));
-  // козырёк и габаритные огни
-  g.add(at(rot(box(0.2, 0.025, 1.8, M.plastic, 0, 0, 0, 0.012), 0, 0, -0.45), 1.85, 2.76, 0));
-  for (const z of [-0.55, 0, 0.55]) g.add(box(0.08, 0.035, 0.12, T.amber(), 1.42, ROOF + 0.01, z, 0.015));
+  // габаритные огни
+  for (const z of [-0.55, 0, 0.55]) g.add(box(0.08, 0.035, 0.12, T.amber(), 1.12, ROOF + 0.01, z, 0.017));
   return at(g, CAB, 0, 0);
 }
 

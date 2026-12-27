@@ -20,7 +20,7 @@ export default async function Home(props: Props) {
   const h = t.home;
   return (
     <>
-      <section className="stage relative overflow-hidden text-white">
+      <section className="stage relative overflow-hidden rounded-b-[2.5rem] text-white lg:rounded-b-[5rem]">
         <Hero3D hint={h.sceneHint} />
         <div className="wrap pointer-events-none relative pb-12 lg:flex lg:min-h-[44rem] lg:items-center lg:pb-40 lg:pt-14">
           <div className="*:pointer-events-auto lg:w-[46%]">
@@ -53,7 +53,7 @@ export default async function Home(props: Props) {
         <CategoryIndex lang={lang} heading="h3" />
       </section>
 
-      <section aria-labelledby="steps" className="stage overflow-hidden text-white">
+      <section aria-labelledby="steps" className="stage mx-2 overflow-hidden rounded-[2.5rem] text-white sm:mx-4 lg:rounded-[5rem]">
         <div className="wrap py-16 lg:py-24">
           <h2 id="steps" className="h-section">{h.stepsTitle}</h2>
           <ol className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:mt-10 lg:grid-cols-4">
@@ -90,12 +90,12 @@ export default async function Home(props: Props) {
 
       <section aria-labelledby="faq" className="wrap grid gap-8 pb-20 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:pb-28">
         <h2 id="faq" className="h-section">{h.faqTitle}</h2>
-        <div className="border-t border-graphite">
+        <div className="space-y-3">
           {h.faq.map((f) => (
-            <details key={f.q} className="group border-b border-line">
+            <details key={f.q} className="group rounded-[1.75rem] bg-paper px-6 sm:px-8">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-xl font-semibold [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <svg viewBox="0 0 16 16" className="size-5 shrink-0 transition-transform group-open:rotate-45" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M8 1v14M1 8h14" /></svg>
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent transition-transform group-open:rotate-45"><svg viewBox="0 0 16 16" className="size-4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12" /></svg></span>
               </summary>
               <p className="max-w-2xl pb-6 text-lg text-steel">{f.a}</p>
             </details>

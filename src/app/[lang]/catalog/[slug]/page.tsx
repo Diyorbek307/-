@@ -30,9 +30,9 @@ export default async function CategoryPage(props: Props) {
       <PageHead lang={lang} title={c.name[lang]} lead={c.intro[lang]} path={`/catalog/${c.slug}`} image={c.slug} parent={{ path: "/catalog", label: t.nav.catalog }} />
       <section aria-label={c.name[lang]} className="wrap pb-16 lg:pb-24">
         <p className="mb-6 max-w-2xl text-steel">{t.catalog.added}</p>
-        <ul className="border-t-2 border-graphite">
+        <ul className="space-y-3">
           {c.items.map((i) => (
-            <li key={i.name.ru} className="grid gap-x-8 gap-y-3 border-b border-line py-6 sm:grid-cols-[1fr_auto] sm:items-center">
+            <li key={i.name.ru} className="grid gap-x-8 gap-y-4 rounded-[2rem] bg-paper p-5 sm:px-8 sm:py-6 sm:grid-cols-[1fr_auto] sm:items-center">
               <div>
                 <h2 className="text-3xl leading-tight">{i.name[lang]}</h2>
                 <p className="mt-1 text-lg text-steel">{i.hint[lang]}</p>
@@ -43,7 +43,7 @@ export default async function CategoryPage(props: Props) {
         </ul>
         <a href="#request" className="btn-line mt-8 w-full sm:w-auto">{t.catalog.goToRequest}</a>
       </section>
-      <section aria-labelledby="other" className="bg-paper">
+      <section aria-labelledby="other" className="mx-2 mb-16 rounded-[2.5rem] bg-paper sm:mx-4 lg:rounded-[5rem]">
         <div className="wrap py-16 lg:py-24">
           <h2 id="other" className="h-section mb-8">{t.catalog.other}</h2>
           <CategoryIndex lang={lang} heading="h3" except={c.slug} />

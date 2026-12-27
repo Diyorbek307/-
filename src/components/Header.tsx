@@ -42,7 +42,7 @@ export function Header({ lang, nav, request, phone }: Props) {
           </ul>
         </nav>
         <a href={`tel:${phone.replace(/\s/g, "")}`} className="hidden whitespace-nowrap font-semibold hover:underline lg:block">{phone}</a>
-        <div role="group" aria-label={nav.lang} className="flex border border-graphite text-sm font-semibold">
+        <div role="group" aria-label={nav.lang} className="flex rounded-full bg-paper p-0.5 text-sm font-semibold">
           {(["ru", "uz"] as const).map((l) => (
             <Link
               key={l}
@@ -52,7 +52,7 @@ export function Header({ lang, nav, request, phone }: Props) {
               lang={l === "uz" ? "uz-Cyrl" : "ru"}
               aria-current={l === lang ? "true" : undefined}
               aria-label={l === "ru" ? "Русский" : "Ўзбекча"}
-              className="grid h-10 w-10 place-items-center hover:bg-paper aria-[current]:bg-graphite aria-[current]:text-white"
+              className="grid size-10 place-items-center rounded-full hover:bg-line aria-[current]:bg-graphite aria-[current]:text-white aria-[current]:hover:bg-graphite"
             >
               {l === "ru" ? "Ру" : "Ўз"}
             </Link>

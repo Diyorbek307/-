@@ -32,7 +32,7 @@
 @utility h-page { @apply text-[2.75rem] leading-[0.98] sm:text-6xl lg:text-7xl; }
 @utility h-section { @apply text-4xl leading-none sm:text-5xl lg:text-6xl; }
 @utility btn {
-  @apply inline-flex min-h-13 items-center justify-center gap-2 px-6 py-3 text-center text-base font-semibold transition-colors touch-manipulation;
+  @apply inline-flex min-h-13 items-center rounded-full justify-center gap-2 px-6 py-3 text-center text-base font-semibold transition-colors touch-manipulation;
 }
 /* Объёмные кнопки: видна нижняя грань, при нажатии кнопка опускается */
 @utility btn-3d {
@@ -43,7 +43,7 @@
 @utility btn-accent { @apply btn btn-3d bg-accent text-graphite hover:bg-[#ff7a30]; }
 @utility btn-line { @apply btn border-2 border-graphite text-graphite hover:bg-graphite hover:text-white; }
 @utility field {
-  @apply block h-12 w-full min-w-0 rounded-none border border-field bg-white px-3 text-base text-graphite placeholder:text-steel;
+  @apply block h-12 w-full min-w-0 rounded-2xl border border-field bg-white px-4 text-base text-graphite placeholder:text-steel;
   &[aria-invalid="true"] { @apply border-danger bg-[#fff5f4]; }
 }
 @utility link { @apply underline decoration-accent decoration-2 underline-offset-4 hover:bg-accent; }
@@ -71,6 +71,11 @@
 /* Карточки в пространстве: содержимое висит над поверхностью */
 .card-3d { transform-style: preserve-3d; transition: transform 500ms var(--ease-out-strong), background-color 200ms ease; }
 .card-3d[data-tilt] { transition-duration: 90ms, 200ms; }
+/* Круглый подиум: товар выступает за край */
+.podium { background: radial-gradient(circle at 35% 25%, #f4f6f8, #d3d8de 78%); box-shadow: inset 0 -14px 28px -14px rgb(27 30 34 / 0.22), 0 22px 30px -20px rgb(27 30 34 / 0.45); }
+.podium::after { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity 250ms ease; background: radial-gradient(circle at 35% 25%, #ff9a5c, #ff5a00 78%); }
+.card-3d:focus-visible .podium::after { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .card-3d:hover .podium::after { opacity: 1; } }
 .pop-1 { transform: translateZ(28px); }
 .pop-2 { transform: translateZ(64px); }
 

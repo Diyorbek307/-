@@ -63,7 +63,7 @@ export function RequestForm({ lang, t, phone }: Props) {
 
   if (number) {
     return (
-      <div className="border-t-8 border-accent bg-white p-6 text-graphite sm:p-10">
+      <div className="bg-white p-6 text-graphite sm:p-10">
         <h3 ref={success} tabIndex={-1} className="text-4xl outline-none sm:text-5xl">{t.successTitle}</h3>
         <p className="mt-6 text-steel">{t.successNumber}</p>
         <p data-testid="number" className="font-display text-4xl font-extrabold tabular-nums sm:text-6xl">{number}</p>
@@ -84,7 +84,7 @@ export function RequestForm({ lang, t, phone }: Props) {
   );
 
   return (
-    <form ref={form} noValidate onSubmit={submit} aria-labelledby="request-title" className="space-y-7 bg-white p-5 text-graphite sm:p-8">
+    <form ref={form} noValidate onSubmit={submit} aria-labelledby="request-title" className="space-y-7 bg-white p-5 text-graphite sm:p-10">
       <div>
         <label htmlFor="f-phone" className="mb-1.5 block font-semibold">{t.phone}</label>
         <input
@@ -99,7 +99,7 @@ export function RequestForm({ lang, t, phone }: Props) {
 
       <div>
         <p className="mb-1.5 font-semibold" id="file-label">{t.file}</p>
-        <div className="relative border-2 border-dashed border-field p-4 focus-within:border-graphite focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-accent hover:bg-paper">
+        <div className="relative rounded-3xl border-2 border-dashed border-field p-5 focus-within:border-graphite focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-accent hover:bg-paper">
           <p className="break-all font-semibold underline decoration-accent decoration-2 underline-offset-4">{draft.file ? draft.file.name : t.filePick}</p>
           <p className="mt-1 text-sm text-steel" id="file-hint">
             {draft.file ? `${(draft.file.size / 1048576).toFixed(2)} МБ` : t.fileHint}
@@ -138,7 +138,7 @@ export function RequestForm({ lang, t, phone }: Props) {
         {error("comment")}
       </div>
 
-      {errors.content && <p id="e-content" className="border-l-4 border-danger bg-[#fff5f4] p-3 font-medium text-danger">{t.errors[errors.content]}</p>}
+      {errors.content && <p id="e-content" className="rounded-2xl bg-[#ffeceb] px-5 py-3 font-medium text-danger">{t.errors[errors.content]}</p>}
 
       <fieldset>
         <legend className="mb-3 text-steel">{t.optional}</legend>
@@ -167,7 +167,7 @@ export function RequestForm({ lang, t, phone }: Props) {
         </button>
         <div role="alert">
           {formError && (
-            <div className="mt-4 border-l-4 border-danger bg-[#fff5f4] p-4">
+            <div className="mt-4 rounded-2xl bg-[#ffeceb] p-5">
               <p className="font-medium text-danger">{t.errors[formError]}</p>
               {formError !== "form" && (
                 <p className="mt-2">{t.failPhone} <a href={`tel:${phone.replace(/\s/g, "")}`} className="whitespace-nowrap font-semibold underline">{phone}</a></p>
