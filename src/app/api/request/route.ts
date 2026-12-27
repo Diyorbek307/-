@@ -13,8 +13,8 @@ export async function POST(req: Request) {
   // Чужой сайт не может отправлять заявки из браузера посетителя
   if (req.headers.get("sec-fetch-site") === "cross-site") return fail(403, "spam");
 
-  // X-Real-IP ставит nginx (см. README)
-  const ip = req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "unknown";
+  // На Render адрес посетителя передаёт Cloudflare, на своём сервере X-Real-IP ставит nginx (см. README)
+  const ip = (process.env.RENDER && req.headers.get("cf-connecting-ip")) || req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "unknown";
   if (!allow(`try:${ip}`, 30)) return fail(429, "rate");
 
   const length = Number(req.headers.get("content-length"));

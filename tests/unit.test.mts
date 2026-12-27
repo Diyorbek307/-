@@ -72,3 +72,12 @@ test("сообщение", () => {
   assert.ok(splitText(long).every((p) => p.length <= 4000));
   assert.equal(splitText(long).join("\n"), long);
 });
+
+test("Render без диска: номера не начинаются заново с 001", async () => {
+  const dir = process.env.DATA_DIR;
+  delete process.env.DATA_DIR;
+  process.env.RENDER = "true";
+  assert.match(await nextNumber(new Date("2026-12-27T10:00:00Z")), /^ET-20261227-\d{6}$/);
+  delete process.env.RENDER;
+  process.env.DATA_DIR = dir;
+});

@@ -15,6 +15,8 @@ export function nextNumber(now = new Date()): Promise<string> {
     const date = dateKey(now);
     const file = path.join(dataDir(), "counter.json");
     try {
+      // На Render папка стирается при каждом перезапуске, и номера пошли бы заново с 001
+      if (process.env.RENDER && !process.env.DATA_DIR) throw new Error("на Render не подключён постоянный диск (DATA_DIR)");
       await mkdir(dataDir(), { recursive: true });
       const saved = await readFile(file, "utf8").then(JSON.parse, (e) => {
         if (e.code === "ENOENT") return null;
@@ -25,7 +27,7 @@ export function nextNumber(now = new Date()): Promise<string> {
       await rename(file + ".tmp", file);
       return `ET-${date}-${String(count).padStart(3, "0")}`;
     } catch (e) {
-      // Диск недоступен (например, на Vercel): берём случайные 6 цифр, чтобы номера не повторялись.
+      // Диск недоступен (например, на бесплатном Render): берём случайные 6 цифр, чтобы номера не повторялись.
       console.error("Счётчик заявок недоступен:", (e as Error).message);
       return `ET-${date}-${String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, "0")}`;
     }

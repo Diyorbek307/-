@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
-import { contacts } from "./content/contacts.ts";
+import { domainMissing } from "./src/lib/siteUrl.ts";
 
-if (contacts.siteUrl.endsWith(".example")) {
+if (domainMissing) {
   console.warn("⚠ В content/contacts.ts не указан домен (siteUrl). Без него SEO и карта сайта работать не будут.");
 }
 

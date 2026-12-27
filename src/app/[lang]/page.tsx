@@ -5,6 +5,7 @@ import { tel } from "@/components/ContactLines";
 import { CategoryIndex } from "@/components/CategoryIndex";
 import { Converge } from "@/components/Converge";
 import { QuickList } from "@/components/QuickList";
+import { TruckScene } from "@/components/TruckScene";
 import { pageLang, pageMeta } from "@/lib/seo.ts";
 
 type Props = { params: Promise<{ lang: string }> };
@@ -19,17 +20,30 @@ export default async function Home(props: Props) {
   const h = t.home;
   return (
     <>
-      <section className="wrap grid items-center gap-12 pb-16 pt-10 lg:grid-cols-[7fr_5fr] lg:gap-14 lg:pb-24 lg:pt-20">
-        <div>
-          <h1 className="text-[2.9rem] leading-[0.95] sm:text-7xl xl:text-[5.5rem]">{h.title}</h1>
-          <p className="mt-6 text-xl sm:text-2xl">{h.lead}</p>
-          <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-7">
-            <a href="#request" className="btn-accent min-h-15 px-9 text-lg">{t.cta.request}</a>
-            <a href={tel} className="py-2 text-center text-xl font-semibold hover:underline">{contacts.phone}</a>
+      <section className="overflow-hidden bg-graphite text-white">
+        <div className="wrap grid items-center gap-x-12 gap-y-6 pb-12 pt-5 lg:grid-cols-[6fr_6fr] lg:pb-32 lg:pt-16">
+          <div className="lg:order-2"><TruckScene /></div>
+          <div>
+            <h1 className="text-[2.35rem] leading-none sm:text-6xl xl:text-7xl">{h.title}</h1>
+            <p className="mt-4 font-display text-[2.1rem] font-extrabold leading-tight text-accent sm:text-5xl lg:mt-6">
+              <span className="sr-only">{h.wordsPrefix} {h.wordsFinal}</span>
+              <span aria-hidden="true" className="flex flex-wrap gap-x-[0.28em]">
+                <span>{h.wordsPrefix}</span>
+                <span className="grid whitespace-nowrap">
+                  {h.words.map((w, i) => <span key={w} className="word" style={{ animationDelay: `${680 + i * 360}ms` }}>{w}</span>)}
+                  <span className="word-last" style={{ animationDelay: `${680 + h.words.length * 360}ms` }}>{h.wordsFinal}</span>
+                </span>
+              </span>
+            </p>
+            <p className="mt-4 max-w-xl text-lg text-white/85 sm:text-xl lg:mt-6">{h.lead}</p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-7 lg:mt-8">
+              <a href="#request" className="btn min-h-15 bg-accent px-9 text-lg text-graphite hover:bg-white">{t.cta.request}</a>
+              <a href={tel} className="py-2 text-center text-xl font-semibold hover:underline">{contacts.phone}</a>
+            </div>
           </div>
         </div>
-        <QuickList lang={lang} />
       </section>
+      <div className="wrap relative pt-8 lg:-mt-20 lg:pt-0"><QuickList lang={lang} /></div>
 
       <section aria-labelledby="cats" className="wrap py-16 lg:py-24">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 lg:mb-12">

@@ -41,3 +41,28 @@
   &[aria-invalid="true"] { @apply border-danger bg-[#fff5f4]; }
 }
 @utility link { @apply underline decoration-accent decoration-2 underline-offset-4 hover:bg-accent; }
+
+/* Анимация первого экрана. Проигрывается один раз, около 6 секунд.
+   Исходное состояние стилей = конечный кадр, поэтому без анимации картинка тоже полная. */
+:root {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+}
+.scene-truck { animation: scene-enter 800ms var(--ease-out-strong) backwards; }
+.scene-item { animation: scene-drop 520ms var(--ease-out-strong) backwards; }
+.scene-road { animation: scene-road 2400ms var(--ease-in-out-strong) 3700ms backwards; }
+.scene-wheel { transform-box: fill-box; transform-origin: center; animation: scene-spin 2400ms var(--ease-in-out-strong) 3700ms; }
+.scene-body { animation: scene-bob 300ms ease-in-out 3900ms 6 alternate; }
+.word { grid-area: 1 / 1; opacity: 0; animation: word-pass 360ms linear; }
+.word-last { grid-area: 1 / 1; animation: word-stay 400ms var(--ease-out-strong) backwards; }
+@keyframes scene-enter { from { transform: translateX(-660px); } }
+@keyframes scene-drop { from { transform: translateY(-190px); opacity: 0; } 35% { opacity: 1; } }
+@keyframes scene-road { from { transform: translateX(700px); } }
+@keyframes scene-spin { to { transform: rotate(1440deg); } }
+@keyframes scene-bob { to { transform: translateY(-3px); } }
+@keyframes word-pass {
+  0% { opacity: 0; transform: translateY(35%); }
+  25%, 80% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-35%); }
+}
+@keyframes word-stay { from { opacity: 0; transform: translateY(35%); } }

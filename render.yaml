@@ -1,0 +1,18 @@
+# Настройки для https://render.com (New → Blueprint). Токен и chat_id Render спросит сам.
+services:
+  - type: web
+    name: entertrade
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /ru
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
