@@ -88,41 +88,41 @@
 @keyframes rise { from { transform: perspective(900px) translateY(50px) rotateX(-24deg); } }
 
 /* История при прокрутке (components/Story.tsx). Сначала простой вид: картинки с подписями друг под другом. */
-.story { background: #15181c; color: #fff; }
+.story { background: #0d1015; color: #fff; }
 .story ol { display: grid; gap: 1rem; padding: 1rem; }
 .story-scene { position: relative; overflow: hidden; border-radius: 2.5rem; color: #fff; }
-.story-scene:nth-child(n + 3):not(:last-child) { color: var(--color-graphite); }
 .story-scene img { display: block; width: 100%; height: auto; }
 .story-text { position: absolute; z-index: 2; left: 1.25rem; right: 1.25rem; top: 1.5rem; }
 .story-text h3 { font-size: 2.35rem; line-height: 1.02; }
 .story-text h3 > span { display: inline-block; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em; margin-right: 0.24em; }
 .story-text h3 > span > span { display: inline-block; }
 .story-num { margin-bottom: 0.6rem; font-weight: 500; }
-.story-canvas, .story-grid, .story-skip, .story-bar { display: none; }
+/* Затемнение под подписью: текст читается на любом кадре */
+.story-scene::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(rgb(8 10 14 / 0.82), rgb(8 10 14 / 0.5) 22%, transparent 42%); }
+.story-canvas, .story-skip, .story-bar { display: none; }
 @media (min-aspect-ratio: 1/1) {
   .story-text { left: max(2rem, calc((100% - 1280px) / 2 + 2rem)); right: auto; width: min(34%, 29rem); top: 50%; translate: 0 -50%; }
   .story-text h3 { font-size: clamp(2.2rem, 4.6vw, 4.25rem); }
-  .story-scene:nth-child(3) .story-text { top: 27%; }
+  .story-scene::after { background: linear-gradient(90deg, rgb(8 10 14 / 0.9), rgb(8 10 14 / 0.7) 26%, transparent 56%); }
+  .story-scene:first-child .story-text { width: min(25%, 22rem); }
 }
 /* Живой вид: блок закреплён, пока идёт прокрутка */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .story { height: calc(var(--screens-phone) * 100svh + 100svh - 4rem); transition: color 300ms ease; }
-  .story[data-tone="light"] { color: var(--color-graphite); }
+  .story { height: calc(var(--screens-phone) * 100svh + 100svh - 4rem); }
   .story-stage { position: sticky; top: 4rem; height: calc(100svh - 4rem); overflow: hidden; }
   .story ol { display: block; padding: 0; }
   .story-scene, .story-scene:nth-child(n) { position: static; border-radius: 0; color: inherit; }
   .story-scene img { position: absolute; inset: 0; height: 100%; object-fit: cover; opacity: 0; transition: opacity 400ms ease; }
   .story-scene[data-on] img { opacity: 1; }
   .story[data-live] img { visibility: hidden; }
-  .story-canvas { display: block; position: absolute; inset: 0; opacity: 0; }
+  .story-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
   .story[data-live] .story-canvas { opacity: 1; transition: opacity 400ms ease; }
   .story-scene:not(:first-child) .story-text { opacity: 0; visibility: hidden; }
   .story-text h3 > span > span { transform: translateY(110%); transition: transform 600ms var(--ease-out-strong); }
   .story-text[data-in] h3 > span > span { transform: none; }
   .story-text { top: 4.25rem; }
-  .story-grid { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0.06; background: linear-gradient(currentColor 1px, transparent 1px) 0 0 / 90px 90px, linear-gradient(90deg, currentColor 1px, transparent 1px) 0 0 / 90px 90px; }
+  .story-scene:not(:first-child)::after { display: none; }
   .story-skip { display: block; position: absolute; z-index: 3; right: 1.25rem; top: 1rem; border: 1px solid; border-radius: 99px; padding: 0.6rem 1.2rem; font-weight: 500; background: rgb(21 24 28 / 0.6); }
-  .story[data-tone="light"] .story-skip { background: rgb(255 255 255 / 0.8); }
   .story-bar { display: block; position: absolute; z-index: 2; right: 0.6rem; top: 30%; width: 3px; height: 36%; border-radius: 9px; overflow: hidden; background: rgb(128 134 142 / 0.4); }
   .story-bar span { display: block; height: 100%; background: var(--color-accent); transform-origin: top; transform: scaleY(0); }
   @media (max-aspect-ratio: 1/1) { .story-scene:last-child .btn-accent { position: absolute; left: 0; right: 0; top: calc(100svh - 4rem - 4.25rem - 10.75rem - env(safe-area-inset-bottom)); margin: 0; } }

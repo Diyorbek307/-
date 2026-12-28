@@ -1,38 +1,26 @@
-// Картинки сцен истории для показа без 3D: node tools/story.mjs [имена: 1 1m 2uz …]  →  public/3d/story
-import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { createServer } from "node:http";
-import { stripTypeScriptTypes } from "node:module";
-import { tmpdir } from "node:os";
+// Рендер полёта для главной и упаковка кадров для сайта. Нужны Blender 4.5 и видеокарта NVIDIA RTX.
+// BLENDER="путь к blender.exe" node tools/story.mjs [папка для исходных кадров]
+// Прерванный рендер продолжается с того же места. Чтобы пересчитать всё, удалите папку с кадрами.
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
+import { story } from "../content/story.ts";
 
-const browser = [process.env.BROWSER, "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].find((p) => p && existsSync(p));
-const only = process.argv.slice(2), dir = "public/3d/story"; mkdirSync(dir, { recursive: true });
-const tmp = mkdtempSync(path.join(tmpdir(), "story-"));
-const { ru } = await import("../content/ru.ts"), { uz } = await import("../content/uz.ts");
-// Моменты истории для неподвижных картинок
-const moments = [0.93, 1.72, 2.6, 3.62, 4.84, 5.62, 7];
-const page = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@800&display=block"><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/examples/":"/node_modules/three/examples/"}}</script><div id="h"></div><script type="module">
-import { createStory } from "/src/three/story.ts"; import { loadModels } from "/src/three/models.ts";
-try { await loadModels("/public/3d/models/"); const h = document.getElementById("h"), only = ${JSON.stringify(only)};
-for (const [lang, text] of Object.entries(${JSON.stringify({ ru: ru.home.story, uz: uz.home.story })})) { await document.fonts.load('800 60px "Roboto Condensed"', text.sheet + text.rows.join("")); let s;
-for (const [w, hh, end] of [[1440, 836, ""], [750, 1496, "m"]]) for (const [i, t] of ${JSON.stringify(moments)}.entries()) { if (lang === "uz" && i > 1) continue; const name = (i + 1) + (lang === "uz" ? "uz" : "") + end; if (only.length && !only.includes(name)) continue;
-h.style.cssText = "width:" + w + "px;height:" + hh + "px"; s ??= await createStory(h, text, '"Roboto Condensed"'); s.resize(1); s.render(t);
-const blob = await new Promise((d) => s.canvas.toBlob(d, "image/webp", 0.8)); await fetch("/save/" + name, { method: "POST", body: blob }); } s?.dispose(); }
-await fetch("/done", { method: "POST" }); } catch (e) { await fetch("/done", { method: "POST", body: String(e.stack) }); }</script>`;
-let child;
-const server = createServer((req, res) => {
-  const chunks = [];
-  req.on("data", (c) => chunks.push(c)).on("end", () => {
-    const body = Buffer.concat(chunks);
-    if (req.url === "/") return res.setHeader("content-type", "text/html; charset=utf-8").end(page);
-    if (req.url === "/done") { res.end(); const err = body.toString(); if (err) console.error(err); child.kill(); server.close(); process.exit(err ? 1 : 0); }
-    if (req.url.startsWith("/save/")) { const f = `${dir}/${path.basename(req.url)}.webp`; writeFileSync(f, body); console.log(f, Math.round(body.length / 1024) + " КБ"); return res.end(); }
-    const file = "." + path.posix.normalize(req.url);
-    if (!existsSync(file)) return res.writeHead(404).end();
-    if (file.endsWith(".glb")) return res.end(readFileSync(file));
-    const code = readFileSync(file, "utf8");
-    res.setHeader("content-type", "text/javascript").end(file.endsWith(".ts") ? stripTypeScriptTypes(code) : code);
-  });
-}).listen(0, "127.0.0.1", () => { child = spawn(browser, ["--headless=new", "--no-first-run", `--user-data-dir=${path.join(tmp, "p")}`, `http://127.0.0.1:${server.address().port}/`], { stdio: "ignore" }); });
-setTimeout(() => { console.error("Не успели"); child?.kill(); process.exit(1); }, 110000).unref();
+const src = path.resolve(process.argv[2] ?? ".story-frames");
+const moments = [6, 11, 31, 50, 66, 81, 100]; // проценты для картинок сцен
+for (const [kind, set, width, m, w] of [["pc", story.desktop, 1600, "", 1440], ["phone", story.phone, 720, "m", 720]]) {
+  const dir = path.join(src, kind), out = `public${set.dir}`, have = () => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".png")).length : 0);
+  if (have() < set.count) {
+    if (!process.env.BLENDER) throw Error("Укажите путь к Blender в переменной BLENDER");
+    spawnSync(process.env.BLENDER, ["-b", "--factory-startup", "-P", "tools/story.py", "--", kind, dir, width, set.count, 56].map(String), { stdio: ["ignore", "ignore", "inherit"] });
+    if (have() < set.count) throw Error(`Рендер не закончен: ${have()} из ${set.count}`);
+  }
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+  mkdirSync("public/3d/story", { recursive: true });
+  const file = (i) => path.join(dir, `${String(i).padStart(3, "0")}.png`), all = [...Array(set.count).keys()];
+  for (let i = 0; i < all.length; i += 8) await Promise.all(all.slice(i, i + 8).map((n) => sharp(file(n)).webp({ quality: 58, effort: 5, smartSubsample: true }).toFile(`${out}/${String(n).padStart(3, "0")}.webp`)));
+  await Promise.all(moments.map((p, i) => sharp(file(Math.round((p / 100) * (set.count - 1)))).resize(w).webp({ quality: 74, effort: 6 }).toFile(`public/3d/story/${i + 1}${m}.webp`)));
+  console.log(kind, set.count, "кадров,", (all.reduce((s, n) => s + statSync(`${out}/${String(n).padStart(3, "0")}.webp`).size, 0) / 1048576).toFixed(1), "МБ");
+}

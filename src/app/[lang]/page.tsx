@@ -45,7 +45,7 @@ export default async function Home(props: Props) {
         </div>
       </section>
       <div className="wrap relative pt-8 lg:-mt-24 lg:pt-0"><QuickList lang={lang} /></div>
-      <div className="pt-16 lg:pt-24"><Story lang={lang} t={h.story} request={t.cta.request} /></div>
+      <div className="pt-16 lg:pt-24"><Story t={h.story} request={t.cta.request} /></div>
 
       <section aria-labelledby="cats" className="wrap py-16 lg:py-24">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 lg:mb-12">

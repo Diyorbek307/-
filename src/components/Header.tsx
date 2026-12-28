@@ -12,6 +12,14 @@ export function Header({ lang, nav, request, phone }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
+  // Переход по якорю (#request) стирает служебную запись Next в истории, и кнопка «Назад» с другой страницы меняла бы только адрес. Возвращаем запись на место.
+  useEffect(() => {
+    let state: unknown;
+    const save = () => { state = history.state ?? state; }, restore = () => { if (!history.state && state) history.replaceState(state, ""); };
+    addEventListener("click", save, true);
+    addEventListener("hashchange", restore);
+    return () => { removeEventListener("click", save, true); removeEventListener("hashchange", restore); };
+  }, []);
 
   const links = [
     { href: `/${lang}/catalog`, label: nav.catalog },
