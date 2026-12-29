@@ -77,8 +77,8 @@ export function Story({ t, request }: Props) {
               return (
                 <li key={title} className="story-scene" data-on={i === 0 ? "" : undefined}>
                   <picture>
-                    <source media="(max-aspect-ratio: 1/1)" srcSet={`${file}m.webp?v=${story.version}`} width={720} height={1440} />
-                    <img src={`${file}.webp?v=${story.version}`} width={1440} height={810} alt="" loading="lazy" decoding="async" />
+                    <source media="(max-aspect-ratio: 1/1)" srcSet={`${file}m.webp?v=${story.version}`} width={864} height={1728} />
+                    <img src={`${file}.webp?v=${story.version}`} width={1600} height={900} alt="" loading="lazy" decoding="async" />
                   </picture>
                   <div className="story-text" data-in={i === 0 ? "" : undefined}>
                     <p aria-hidden="true" className="story-num">0{i + 1} / 07</p>

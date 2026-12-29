@@ -26,7 +26,8 @@ export function PageHead({ lang, title, lead, path, parent, image }: Props) {
       </nav>
       <div className={image && "grid items-center gap-x-10 sm:grid-cols-[1fr_18rem] lg:grid-cols-[1fr_26rem]"}>
         <div>
-          <h1 className="h-page mt-6 max-w-5xl lg:mt-10">{title}</h1>
+          {/* длинное слово не должно вылезать за край узкого телефона */}
+          <h1 className={`h-page mt-6 max-w-5xl lg:mt-10 ${title.split(" ").some((w) => w.length > 14) ? "max-sm:text-[min(2.75rem,9.7vw)]" : ""}`}>{title}</h1>
           {lead && <p className="mt-5 max-w-2xl text-xl">{lead}</p>}
         </div>
         {image && <Render name={image} eager className="mx-auto w-64 sm:w-full" />}

@@ -20,7 +20,7 @@ c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.denoising_use_gpu = T
 c.max_bounces = 7; c.diffuse_bounces = 2; c.glossy_bounces = 6; c.volume_bounces = 0; c.sample_clamp_indirect = 5; c.sample_clamp_direct = 30; c.blur_glossy = 1
 c.caustics_reflective = False; c.caustics_refractive = False
 r = sc.render; r.resolution_x = W; r.resolution_y = W * 2 if PHONE else W * 9 // 16
-r.use_persistent_data = True; r.use_motion_blur = True; r.motion_blur_shutter = .4 * N / 240
+r.use_persistent_data = True; r.use_motion_blur = False  # каждый кадр должен быть чётким: на нём могут остановиться
 r.image_settings.file_format = "PNG"; r.image_settings.compression = 30
 sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
 sc.frame_start = 0; sc.frame_end = N - 1
@@ -190,7 +190,7 @@ area((0, 19, ZP + 1.5), (0, 10, ZP), 5, 170, (1, .62, .34), 5)
 
 # ---------- улица: фонари ----------
 S = lambda y: math.sin((y - 13) * .1) * .9
-glow, lamp = ball(warm), ball(lampm, 12); hide(glow, lamp)
+glow, lamp = ball(warm, 40), ball(lampm, 24); hide(glow, lamp)
 for y in range(15, 116, 4):
     for s in (-1, 1): inst(lamp, (S(y) + s * 1.7, y, .09), s=.075)
 taken = [(S(y), y, 2.15) for y in range(12, 100)]
@@ -280,12 +280,12 @@ slab = mat((.5, .5, .5), .35, 0, (.42, .42, .42), 2, .05, 30); wall = mat((.6, .
 lights = [emis((1, .52, .2), 14), emis((1, .62, .32), 10), emis((1, .74, .5), 7), emis((1, .5, .2), 4)]
 mull = box(.035, .1, 1, black, .005, 1); part_w = box(.05, 1, 1, wall, .005, 1); desk = box(.62, .3, .3, black, .015); mon = box(.26, .025, .17, black, .005, 1); shelf = box(.5, .16, .8, wood, .01, 1); hide(mull, part_w, desk, mon, shelf)
 ring(RX + 3, RY + 3, 0, .16, conc); ring(RX + 2.2, RY + 2.2, .16, .32, conc)
-z = .32; ROOMS = 18
+z = .32; ROOMS = 18; panes = []; early = [o for o in sc.collection.objects if o.type == "LIGHT"]
 for k in range(FL + 1):
     tw = rad(-14 + k * 4.2); q = 1 - .02 * abs(k - 4); x, y = RX * q, RY * q; h = HF * 1.5 if k == 0 else HF
     ring(x + .16, y + .16, z - .07, z + .1, slab, tw=tw)
     if k == FL: ring(x * .5, y * .5, z + .1, z + .8, slab, tw=tw); break
-    ring(x - .05, y - .05, z + .1, z + .12, floor, tw=tw); ring(x, y, z + .1, z + h - .07, glass, 128, False, tw); ring(x * .52, y * .52, z + .1, z + h - .07, wall, 64, False, tw)
+    ring(x - .05, y - .05, z + .1, z + .12, floor, tw=tw); panes.append(ring(x, y, z + .1, z + h - .07, glass, 128, False, tw)); ring(x * .52, y * .52, z + .1, z + h - .07, wall, 64, False, tw)
     c0 = z + .1; hh = h - .17
     for i in range(90): a = 2 * math.pi * i / 90; u, w2 = edge(a, x, y, tw); inst(mull, (BX + u, BY + w2, c0 + hh / 2), (0, 0, a + tw + rad(90)), (1, 1, hh))
     for i in range(ROOMS):
@@ -298,6 +298,11 @@ for k in range(FL + 1):
         if random.random() < .4: u, w2 = edge(a, x * .57, y * .57, tw); inst(shelf, (BX + u, BY + w2, c0 + .42), (0, 0, a + tw + rad(90)))
     z += h
 o = box(3, 2, .1, orange, .04, 4); o.location = (BX, BY - RY - .9, 1.75)
+# дальние светильники не должны отражаться пятнами в стекле башни
+nolight = bpy.data.collections.new("panes")
+for o in panes: nolight.objects.link(o)
+for q in nolight.collection_objects: q.light_linking.link_state = "EXCLUDE"
+for o in early: o.light_linking.receiver_collection = nolight
 taken.append((BX, BY, 11.5)); taken += [(0, y, 5) for y in range(98, 124, 3)]
 pipes(100, 176, 1500, 6.5, 44)
 for i in range(18):
@@ -313,13 +318,13 @@ o = box(190, 260, 46, v, .001, 1); o.location = (0, 90, 22.9)
 
 # ---------- камера: процент, где, куда смотрит, диафрагма, объектив, объектив телефона, сдвиг кадра ----------
 KEYS = [
-    (0, (-.9, -37, 6.2), (-.7, -30.6, 0), 2.4, 40, 34, 1), (6, (-.8, -34.6, 4.6), (-.4, -28.4, 0), 2, 40, 31, 1), (12, (-.4, -29.8, 3.3), (1.5, -21, 1.6), 2.4, 38, 27, 1),
+    (0, (-.9, -37, 6.2), (-.7, -30.6, 0), 2.4, 36, 34, 1), (6, (-.8, -34.6, 4.6), (-.4, -28.4, 0), 2, 36, 31, 1), (12, (-.4, -29.8, 3.3), (1.5, -21, 1.6), 2.4, 38, 27, 1),
     (17, (-.8, -26.6, 2.7), (1.9, -20.6, 1.8), 1.3, 40, 27, .9), (22.5, (-1.1, -21, 3.1), (-1.2, -13.5, 2), 1.8, 34, 24, .6), (28, (-.3, -14, 4.3), (0, -3, ZP), 2, 34, 24, .6),
     (33, (0, -4.4, ZP), (0, 3, ZP), 3, 30, 21, .15), (37.5, (0, 5, ZP), (0, 14, ZP), 4, 28, 20, 0), (42, (0, 12.6, ZP), (0, 22, 4.6), 3, 28, 20, .3),
     (50, (S(24), 23, 3.9), (S(35), 35, 5), 2.4, 30, 21, .5), (58, (S(40), 39.5, 3.4), (S(51), 51, 4.6), 2.2, 30, 21, .5), (66, (S(54), 53.5, 3.2), (S(66), 66, 4.4), 2, 30, 21, .5),
     (74, (S(69), 69, 3.2), (.2, 80, 2.4), 2.2, 30, 21, .5), (81, (0, 78.5, 3.3), (0, 90, 2.6), 2.4, 30, 21, .5), (88, (0, 90, 5), (0, 112, 6), 3, 32, 24, .8),
-    (95.5, (-2, 97, 7.4), (0, BY, 8.0), 5, 33, 56, 1), (100, (-2.4, 97.6, 7.6), (0, BY, 8.1), 5, 33, 56, 1)]
-T = [k[0] for k in KEYS]; V = [[*k[1], *k[2], k[3], k[5] if PHONE else k[4], k[6]] for k in KEYS]
+    (95.5, (-2, 97, 7.4), (0, BY, 8.0), 5, 27, 56, 1), (100, (-2.4, 97.6, 7.6), (0, BY, 8.1), 5, 27, 56, 1)]
+T = [k[0] for k in KEYS]; V = [[*k[1], *k[2], k[3], k[5] if PHONE else k[4], k[6] + (.5 if not PHONE and k[0] < 10 else 0)] for k in KEYS]  # на компьютере лист правее, слева подпись
 def at(p):
     i = max(0, min(len(T) - 2, next((j - 1 for j, t in enumerate(T) if t > p), len(T) - 2))); h = T[i + 1] - T[i]; u = (p - T[i]) / h; o = []
     def slope(j, q):
@@ -332,12 +337,11 @@ cd = bpy.data.cameras.new("c"); cd.sensor_fit = "HORIZONTAL"; cd.clip_start = .0
 cam = link(bpy.data.objects.new("c", cd)); cam.rotation_mode = "QUATERNION"; sc.camera = cam
 for f in range(-1, N + 1):
     q = at(max(0, min(100, f * 100 / (N - 1)))); p, l = Vector(q[:3]), Vector(q[3:6]); cam.location = p; cam.rotation_quaternion = (l - p).to_track_quat("-Z", "Y")
-    cd.dof.focus_distance = (l - p).length; cd.dof.aperture_fstop = q[6]; cd.lens = q[7]; cd.shift_x = 0 if PHONE else -.13 * q[8]; cd.shift_y = .16 * q[8] if PHONE else 0
+    cd.dof.focus_distance = (l - p).length; cd.dof.aperture_fstop = q[6] * 7; cd.lens = q[7]; cd.shift_x = 0 if PHONE else -.13 * q[8]; cd.shift_y = .16 * q[8] if PHONE else 0
     for o, d in ((cam, "location"), (cam, "rotation_quaternion"), (cd, "lens"), (cd, "shift_x"), (cd, "shift_y"), (cd.dof, "focus_distance"), (cd.dof, "aperture_fstop")): o.keyframe_insert(d, frame=f)
 print("объектов", len(bpy.data.objects), flush=True)
 os.makedirs(OUT, exist_ok=True)
 for f in ONLY if ONLY is not None else range(N):
     r.filepath = os.path.join(OUT, f"{f:03d}.png")
     if ONLY is None and os.path.exists(r.filepath): continue
-    r.motion_blur_shutter = .4 * N / 240 * (.2 if f < N * .09 else 1)  # список должен читаться
     sc.frame_set(f); bpy.ops.render.render(write_still=True)
