@@ -3,6 +3,8 @@ import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { dictionaries } from "../content/index.ts";
+import { answer } from "../src/lib/assistant.ts";
 import { estimate, multiply } from "../src/lib/calc.ts";
 import { contentMatches, safeFileName } from "../src/lib/fileCheck.ts";
 import { allow } from "../src/lib/rateLimit.ts";
@@ -95,4 +97,25 @@ test("мини-расчёт", () => {
   assert.equal(multiply("1", "25", "", "pcs"), 25);
   assert.equal(multiply("0,25", "3", "", "t"), 0.8);
   assert.equal(multiply("", "3", "5", "pcs"), 0);
+});
+
+test("помощник: список товаров", () => {
+  const list = (s: string, lang: "ru" | "uz" = "ru") => answer(s, lang).items.map((i) => `${i.name}|${i.qty}|${i.unit}`);
+  assert.deepEqual(list("газоблок 40 м3, кабель 200 м"), ["Газоблок|40|m3", "Кабель|200|m"]);
+  assert.deepEqual(list("Нужен цемент М500 120 мешков и кирпич 5000 шт"), ["Цемент М500|120|bag", "Кирпич|5000|pcs"]);
+  assert.deepEqual(list("ВВГнг 3х2,5 500 м"), ["ВВГнг 3х2,5|500|m"]);
+  assert.deepEqual(list("плитка 600x300 45,5 м2"), ["Плитка 600x300|45.5|m2"]);
+  assert.deepEqual(list("g'isht 3000 dona, kabel 200 m kerak", "uz"), ["Ğişt|3000|pcs", "Kabel|200|m"]);
+});
+
+test("помощник: вопросы", () => {
+  for (const [lang, topics] of [["ru", [0, 3, 4, 5]], ["uz", [0, 3, 4, 5]]] as const) {
+    const [why, pay, where, how] = dictionaries[lang].bot.chips.map((c) => answer(c, lang).topic);
+    assert.deepEqual([how, why, pay, where], topics.map((faq) => ({ faq })));
+    // Каждый вопрос из «Частых вопросов» помощник узнаёт
+    dictionaries[lang].home.faq.forEach((f, faq) => assert.deepEqual(answer(f.q, lang).topic, { faq }, f.q));
+  }
+  assert.equal(answer("где вы находитесь", "ru").topic, "contacts");
+  assert.deepEqual(answer("какой сегодня курс?", "ru"), { items: [] });
+  assert.deepEqual(answer("сколько стоит кирпич?", "ru"), { topic: { faq: 3 }, items: [{ name: "Кирпич", qty: "", unit: "pcs" }] });
 });

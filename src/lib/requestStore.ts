@@ -50,5 +50,8 @@ export function setNamedItem(name: string, qty: string, unit: UnitId) {
   updateItem(draft.items.find((i) => i.name === name)!.id, { qty, unit });
 }
 
+/** Дописывает вопрос в комментарий к заявке, без повторов */
+export const addComment = (text: string) => { if (!draft.comment.includes(text)) setDraft({ comment: [draft.comment, text].filter(Boolean).join("\n") }); };
+
 const subscribe = (l: () => void) => (listeners.add(l), () => void listeners.delete(l));
 export const useDraft = () => useSyncExternalStore(subscribe, () => draft, () => empty);

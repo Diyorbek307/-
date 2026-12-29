@@ -23,7 +23,7 @@ export function Story({ t, request }: Props) {
     let cur = -1, frame = 0, last = 0, dead = false;
     const stop = new AbortController(), tall = matchMedia("(max-aspect-ratio: 1/1)");
 
-    const goal = () => clamp((scrollY - top) / run);
+    const goal = () => (run > 0 ? clamp((scrollY - top) / run) : 0); // при уходе со страницы высота становится нулевой
     /** Доля прокрутки → номер сцены с дробной частью */
     const sceneAt = (p: number) => { let i = 6; while (i && p * 100 < story.starts[i]) i--; const a = story.starts[i], b = story.starts[i + 1] ?? 100; return i + (p * 100 - a) / (b - a); };
     const paint = () => {

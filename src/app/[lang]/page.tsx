@@ -33,7 +33,7 @@ export default async function Home(props: Props) {
   const labels = { item, itemPlaceholder, qty, unit, addItem, removeItem };
   return (
     <>
-      <section className="relative overflow-hidden bg-[#0d0e10] text-white">
+      <section data-hero="" className="relative overflow-hidden bg-[#0d0e10] text-white">
         <HeroVideo />
         <div className="wrap pointer-events-none relative pb-12 lg:flex lg:min-h-[43rem] lg:items-center lg:pb-20 lg:pt-12">
           <div className="*:pointer-events-auto lg:w-[46%]">

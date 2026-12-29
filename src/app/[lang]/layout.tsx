@@ -2,8 +2,10 @@ import type { Viewport } from "next";
 import type { ReactNode } from "react";
 import { contacts, isFilled } from "@content/contacts.ts";
 import { langs } from "@content/index.ts";
+import { units } from "@content/units.ts";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { Assistant } from "@/components/Assistant";
 import { RequestSection } from "@/components/RequestSection";
 import { tel } from "@/components/ContactLines";
 import { pageLang, url } from "@/lib/seo.ts";
@@ -33,7 +35,7 @@ export default async function Layout({ children, params }: { children: ReactNode
       <body>
         <a href="#main" className="sr-only z-50 bg-graphite p-4 text-white focus:not-sr-only focus:fixed focus:left-2 focus:top-2">{t.skip}</a>
         <Header lang={lang} nav={t.nav} request={t.cta.request} phone={contacts.phone} />
-        <main id="main" tabIndex={-1} className="outline-none">
+        <main id="main" tabIndex={-1} className="overflow-x-clip outline-none">
           {children}
           <RequestSection lang={lang} />
         </main>
@@ -42,6 +44,7 @@ export default async function Layout({ children, params }: { children: ReactNode
           <a href={tel} className="grid h-13 place-items-center text-lg font-semibold active:bg-paper">{t.cta.call}</a>
           <a href="#request" className="btn-accent text-lg">{t.cta.requestShort}</a>
         </div>
+        <Assistant lang={lang} t={t.bot} faq={t.home.faq} units={Object.fromEntries(units.map((u) => [u.id, u[lang]]))} phone={contacts.phone} address={contacts.address[lang]} call={t.cta.call} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, "\\u003c") }} />
       </body>
     </html>

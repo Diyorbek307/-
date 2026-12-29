@@ -159,6 +159,23 @@
   .cat:hover .go { background: var(--color-accent); }
 }
 
+/* Коробок, помощник в углу (tools/mascot.mjs): четыре кадра подряд: спокоен, моргнул, машет, рад */
+.bot { display: block; aspect-ratio: 1; background: url("/3d/bot.png?v=1") 0 0 / 400% 100% no-repeat; image-rendering: pixelated; animation: bot-idle 6s step-end infinite; }
+.bot-open:hover .bot, .bot[data-mood="happy"] { animation: none; background-position-x: 100%; }
+.bot-open:active .bot { transform: scale(0.94); }
+/* Сначала машет, дальше иногда моргает */
+.bot-open .bot { animation: bot-hi 700ms step-end 1.5s 4, bot-idle 6s step-end 4.5s infinite; }
+@keyframes bot-idle { 0%, 48% { background-position-x: 0; } 45%, 95% { background-position-x: 33.333%; } 100% { background-position-x: 0; } }
+@keyframes bot-hi { 0% { background-position-x: 66.667%; } 50% { background-position-x: 0; } }
+/* Подпись видна первые секунды и при наведении, чтобы не закрывать страницу */
+.bot-tag { opacity: 0; pointer-events: none; transition: opacity 180ms ease; animation: bot-tag 9s ease 1s; }
+.bot-open:hover .bot-tag, .bot-open:focus-visible .bot-tag { opacity: 1; }
+@keyframes bot-tag { 0%, 100% { opacity: 0; } 4%, 96% { opacity: 1; } }
+.bot-panel { transform-origin: 100% 100%; transition: opacity 180ms ease, transform 220ms var(--ease-out-strong); }
+@starting-style { .bot-panel { opacity: 0; transform: translateY(12px) scale(0.97); } }
+.bot-msg { animation: bot-msg 220ms var(--ease-out-strong); }
+@keyframes bot-msg { from { opacity: 0; transform: translateY(8px); } }
+
 /* При прокрутке блоки поднимаются из глубины. Где браузер этого не умеет, всё просто видно. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -205,7 +222,7 @@
   .story-skip { display: block; position: absolute; z-index: 3; right: 1.25rem; top: 1rem; border: 1px solid rgb(255 255 255 / 0.5); padding: 0.6rem 1.2rem; font-weight: 500; background: rgb(21 24 28 / 0.6); }
   .story-bar { display: block; position: absolute; z-index: 2; right: 0.6rem; top: 30%; width: 3px; height: 36%; border-radius: 9px; overflow: hidden; background: rgb(128 134 142 / 0.4); }
   .story-bar span { display: block; height: 100%; background: var(--color-accent); transform-origin: top; transform: scaleY(0); }
-  @media (max-aspect-ratio: 1/1) { .story-scene:last-child .btn-accent { position: absolute; left: 0; right: 0; top: calc(100svh - 4rem - 4.25rem - 10.75rem - env(safe-area-inset-bottom)); margin: 0; } }
+  @media (max-aspect-ratio: 1/1) { .story-scene:last-child .btn-accent { position: absolute; left: 0; right: 0; top: calc(100svh - 4rem - 4.25rem - 13.75rem - env(safe-area-inset-bottom)); margin: 0; } }
   @media (min-width: 1024px) {
     .story { height: calc(var(--screens) * 100svh + 100svh - 4rem); }
     .story-skip { right: 3rem; top: 1.75rem; }

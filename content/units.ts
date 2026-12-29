@@ -6,10 +6,10 @@ export const units = [
   { id: "m3", ru: "м³", uz: "m³" },
   { id: "kg", ru: "кг", uz: "kg" },
   { id: "t", ru: "т", uz: "t" },
-  { id: "bag", ru: "мешок", uz: "qop" },
-  { id: "roll", ru: "рулон", uz: "öram" },
+  { id: "bag", ru: "меш.", uz: "qop" },
+  { id: "roll", ru: "рул.", uz: "öram" },
   { id: "pack", ru: "упак.", uz: "quti" },
-  { id: "sheet", ru: "лист", uz: "varaq" },
+  { id: "sheet", ru: "лист.", uz: "varaq" },
   { id: "set", ru: "компл.", uz: "töplam" },
 ] as const;
 
