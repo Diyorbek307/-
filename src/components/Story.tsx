@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, type CSSProperties } from "react";
 import type { Dictionary } from "@content/ru.ts";
+import { blur } from "@content/story-blur.ts";
 import { story } from "@content/story.ts";
 
 type Props = { t: Dictionary["home"]["story"]; request: string };
@@ -12,11 +13,11 @@ export function Story({ t, request }: Props) {
   const section = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), bar = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const root = section.current!, fill = bar.current!, box = stage.current!, scenes = [...root.querySelectorAll<HTMLElement>(".story-scene")], texts = scenes.map((s) => s.querySelector<HTMLElement>(".story-text")!), shots = scenes.map((s) => s.querySelector("img")!);
+    const root = section.current!, fill = bar.current!, box = stage.current!, scenes = [...root.querySelectorAll<HTMLElement>(".story-scene")], texts = scenes.map((s) => s.querySelector<HTMLElement>(".story-text")!), shots = scenes.map((s) => s.querySelector("picture")!), images = scenes.map((s) => s.querySelector("img")!);
     if (getComputedStyle(box).position !== "sticky") return;
     let top = 0, run = 1; // место блока на странице: меряем при смене размера, а не в каждом кадре
     const measure = () => { const r = root.getBoundingClientRect(); top = r.top + scrollY - parseFloat(getComputedStyle(box).top); run = r.height - box.offsetHeight; };
-    const was: string[] = [], ready = shots.map(() => false), stop = new AbortController();
+    const was: string[] = [], stop = new AbortController();
     let cur = 0, frame = 0, last = 0, dead = false;
 
     const goal = () => (run > 0 ? clamp((scrollY - top) / run) : 0); // при уходе со страницы высота становится нулевой
@@ -27,7 +28,7 @@ export function Story({ t, request }: Props) {
       if (dead) return;
       const t = sceneAt(cur), fade = story.fade;
       fill.style.transform = `scaleY(${cur})`;
-      const seen = shots.map((_, i) => (!i ? 1 : ready[i] ? clamp((t - i + fade) / fade) : 0));
+      const seen = shots.map((_, i) => (i ? clamp((t - i + fade) / fade) : 1));
       shots.forEach((el, i) => {
         // Сцену под непрозрачной не рисуем. Соседние держим наготове, чтобы их появление не давало рывка
         const covered = seen.slice(i + 1).includes(1), near = Math.abs(t - i - 0.5) < 1.5, zoom = 1 + story.zoom * clamp((t - i + fade) / (1 + fade));
@@ -60,22 +61,27 @@ export function Story({ t, request }: Props) {
     };
     const wake = () => { if (!frame && !dead) frame = requestAnimationFrame(tick); };
 
-    /** Сцена показывается, только когда картинка скачана и раскодирована: до этого видна предыдущая */
-    shots.forEach((el, i) => {
-      const done = () => { const ok = () => { ready[i] = true; paint(); }; el.decode().then(ok, ok); };
+    /** Чёткая картинка проявляется целиком, когда скачана и раскодирована: до этого видна размытая копия */
+    images.forEach((el) => {
+      const show = () => { el.dataset.ready = ""; }, done = () => { el.decode().then(show, show); };
       el.addEventListener("load", done, { signal: stop.signal });
       if (el.complete && el.naturalWidth) done();
     });
-    /** Скачиваем картинки заранее, пока посетитель смотрит первый экран */
-    const load = () => shots.forEach((el) => { el.loading = "eager"; });
+    /** Скачиваем заранее по порядку, начиная со сцены на экране: так нужная приходит первой */
+    const load = () => {
+      if (dead) return;
+      const now = Math.floor(sceneAt(goal())), wait = images.filter((el) => el.loading === "lazy" && !el.complete), el = wait.find((el) => images.indexOf(el) >= now) ?? wait[0];
+      if (!el) return;
+      for (const type of ["load", "error"]) el.addEventListener(type, load, { once: true, signal: stop.signal });
+      el.loading = "eager";
+    };
 
     root.dataset.live = "";
     measure();
     cur = goal();
     paint();
     addEventListener("scroll", wake, { signal: stop.signal, passive: true });
-    const timer = setTimeout(load, scrollY > 100 ? 0 : 1200);
-    addEventListener("scroll", load, { signal: stop.signal, passive: true, once: true });
+    const timer = setTimeout(load, scrollY > 100 ? 0 : 600);
     const sized = new ResizeObserver(() => { measure(); cur = goal(); paint(); });
     sized.observe(box);
     sized.observe(document.body); // блоки выше могли стать выше или ниже
@@ -92,7 +98,7 @@ export function Story({ t, request }: Props) {
               const file = `/3d/story/${i + 1}`;
               return (
                 <li key={title} className="story-scene" data-on={i === 0 ? "" : undefined}>
-                  <picture>
+                  <picture style={{ "--blur": `url(${blur.pc[i]})`, "--blur-m": `url(${blur.phone[i]})` } as CSSProperties}>
                     <source media="(max-aspect-ratio: 1/1)" srcSet={`${file}m.webp?v=${story.version}`} width={864} height={1728} />
                     <img src={`${file}.webp?v=${story.version}`} width={1600} height={900} alt="" loading="lazy" decoding="async" />
                   </picture>

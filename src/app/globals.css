@@ -184,6 +184,8 @@
 .story ol { display: grid; gap: 1rem; padding: 1rem; }
 .story-scene { position: relative; overflow: hidden; color: #fff; }
 .story-scene img { display: block; width: 100%; height: auto; }
+.story picture { display: block; background: var(--blur) 50% / cover; }
+@media (max-aspect-ratio: 1/1) { .story picture { background-image: var(--blur-m); } }
 .story-text { position: absolute; z-index: 2; left: 1.25rem; right: 1.25rem; top: 1.5rem; }
 .story-text h3 { font-size: 2.35rem; line-height: 1.02; }
 .story-text h3 > span { display: inline-block; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em; margin-right: 0.24em; }
@@ -204,9 +206,12 @@
   .story-stage { position: sticky; top: 4rem; height: calc(100svh - 4rem); overflow: hidden; }
   .story ol { display: block; padding: 0; }
   .story-scene, .story-scene:nth-child(n) { position: static; border-radius: 0; color: inherit; }
-  .story-scene img { position: absolute; inset: 0; height: 100%; object-fit: cover; opacity: 0; transition: opacity 400ms ease; }
-  .story-scene[data-on] img { opacity: 1; }
-  .story[data-live] img { transition: none; transform-origin: 50% 55%; will-change: transform, opacity; }
+  .story picture { position: absolute; inset: 0; opacity: 0; }
+  .story-scene[data-on] picture { opacity: 1; }
+  .story-scene img { height: 100%; object-fit: cover; }
+  .story[data-live] picture { transform-origin: 50% 55%; will-change: transform, opacity; }
+  .story[data-live] img { opacity: 0; transition: opacity 300ms ease; }
+  .story[data-live] img[data-ready] { opacity: 1; }
   .story-scene:not(:first-child) .story-text { opacity: 0; visibility: hidden; }
   .story-text h3 > span > span { transform: translateY(110%); transition: transform 600ms var(--ease-out-strong); }
   .story-text[data-in] h3 > span > span { transform: none; }
