@@ -101,7 +101,7 @@
 .story-scene::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(rgb(8 10 14 / 0.82), rgb(8 10 14 / 0.5) 22%, transparent 42%); }
 .story-canvas, .story-skip, .story-bar { display: none; }
 @media (min-aspect-ratio: 1/1) {
-  .story-text { left: max(2rem, calc((100% - 1280px) / 2 + 2rem)); right: auto; width: min(34%, 29rem); top: 50%; translate: 0 -50%; }
+  .story-text { left: max(2rem, calc((100% - 1280px) / 2 + 2rem)); right: auto; width: min(36%, 32rem); top: 50%; translate: 0 -50%; }
   .story-text h3 { font-size: clamp(2.2rem, 4.6vw, 4.25rem); }
   .story-scene::after { background: linear-gradient(90deg, rgb(8 10 14 / 0.9), rgb(8 10 14 / 0.7) 26%, transparent 56%); }
   .story-scene:first-child .story-text { width: min(25%, 22rem); }
