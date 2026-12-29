@@ -11,7 +11,7 @@ type Message = { id: number; mine?: boolean; text: string; items?: Found[]; ques
 
 /** Коробок: кнопка в углу и окно чата. Отвечает готовыми ответами (lib/assistant.ts), сообщения не покидают браузер. */
 export function Assistant({ lang, t, faq, units, phone, address, call }: Props) {
-  const [open, setOpen] = useState(false), [text, setText] = useState(""), [happy, setHappy] = useState(false), [away, setAway] = useState(true);
+  const [open, setOpen] = useState(false), [text, setText] = useState(""), [happy, setHappy] = useState(false), [away, setAway] = useState(true), [met, setMet] = useState(false);
   const [log, setLog] = useState<Message[]>([{ id: 0, text: t.hello }]);
   const next = useRef(1), list = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), button = useRef<HTMLButtonElement>(null);
 
@@ -47,7 +47,7 @@ export function Assistant({ lang, t, faq, units, phone, address, call }: Props) 
   const add = (m: Message) => { m.items!.forEach((i) => (i.qty ? setNamedItem(i.name, i.qty, i.unit) : addNamedItem(i.name, i.unit))); finish(m.id, t.added); };
 
   if (!open) return (
-    <button ref={button} type="button" onClick={() => setOpen(true)} aria-label={t.open} aria-haspopup="dialog" className={`bot-open ${away ? "max-lg:hidden" : ""} fixed bottom-[calc(5.4rem+env(safe-area-inset-bottom))] right-3 z-30 flex items-center gap-1 touch-manipulation lg:bottom-5 lg:right-6 lg:z-40`}>
+    <button ref={button} type="button" onClick={() => { setOpen(true); setMet(true); }} data-met={met || undefined} aria-label={t.open} aria-haspopup="dialog" className={`bot-open ${away ? "max-lg:hidden" : ""} fixed bottom-[calc(5.4rem+env(safe-area-inset-bottom))] right-3 z-30 flex items-center gap-1 touch-manipulation lg:bottom-5 lg:right-6 lg:z-40`}>
       <span aria-hidden="true" className="bot-tag hidden bg-white px-3 py-2 font-semibold text-graphite shadow-[0_6px_20px_-6px_rgb(0_0_0/0.5)] lg:block">{t.tag}</span>
       <span aria-hidden="true" className="bot w-16 lg:w-24" />
     </button>

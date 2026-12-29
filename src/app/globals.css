@@ -171,6 +171,9 @@
 .bot-tag { opacity: 0; pointer-events: none; transition: opacity 180ms ease; animation: bot-tag 9s ease 1s; }
 .bot-open:hover .bot-tag, .bot-open:focus-visible .bot-tag { opacity: 1; }
 @keyframes bot-tag { 0%, 100% { opacity: 0; } 4%, 96% { opacity: 1; } }
+/* Уже знакомы: больше не машет и подпись сама не всплывает */
+.bot-open[data-met] .bot-tag { animation: none; }
+.bot-open[data-met] .bot { animation: bot-idle 6s step-end infinite; }
 .bot-panel { transform-origin: 100% 100%; transition: opacity 180ms ease, transform 220ms var(--ease-out-strong); }
 @starting-style { .bot-panel { opacity: 0; transform: translateY(12px) scale(0.97); } }
 .bot-msg { animation: bot-msg 220ms var(--ease-out-strong); }
