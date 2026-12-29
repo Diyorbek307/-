@@ -20,6 +20,19 @@ export function Story({ t, request }: Props) {
     const measure = () => { const r = root.getBoundingClientRect(); top = r.top + scrollY - parseFloat(getComputedStyle(box).top); run = r.height - box.offsetHeight; };
     let shown = -1, scene = -1;
     const was: string[] = [];
+    let tired = false;
+    const slow: boolean[] = [];
+    /** Устройство не успевает (слабое или занято): вместо ролика остаются картинки сцен, с ними прокрутка плавная */
+    const watch = (ms: number) => {
+      if (!film || !("live" in root.dataset)) return;
+      slow.push(ms > 50);
+      if (slow.length > 40) slow.shift();
+      if (slow.filter(Boolean).length < 14) return;
+      tired = true;
+      delete root.dataset.live;
+      film.dispose();
+      film = undefined;
+    };
     let cur = -1, frame = 0, last = 0, dead = false;
     const stop = new AbortController(), tall = matchMedia("(max-aspect-ratio: 1/1)");
 
@@ -46,6 +59,7 @@ export function Story({ t, request }: Props) {
     };
     const tick = (time: number) => {
       frame = 0;
+      if (last) watch(time - last);
       const dt = last ? Math.min(0.1, (time - last) / 1000) : 0.016, to = goal();
       cur += (to - cur) * (1 - Math.exp(-dt * story.smooth));
       if (Math.abs(to - cur) < 0.0002) cur = to;
@@ -56,7 +70,7 @@ export function Story({ t, request }: Props) {
     const wake = () => { if (!frame && !dead) frame = requestAnimationFrame(tick); };
 
     const load = () => {
-      if (film || dead || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+      if (film || dead || tired || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
       film = createFlight(view, { ...(tall.matches ? story.phone : story.desktop), version: story.version }, () => { root.dataset.live = ""; });
       film.show(cur);
     };

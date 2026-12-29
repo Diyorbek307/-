@@ -58,6 +58,9 @@ export function createFlight(first: HTMLVideoElement, { src, frames, version }: 
     onReady();
     sharp.style.zIndex = "";
     first.style.visibility = "hidden";
+    first.removeAttribute("src"); // лёгкий больше не нужен, освобождаем память
+    first.load();
+    URL.revokeObjectURL(urls[0]);
   };
   start();
 
