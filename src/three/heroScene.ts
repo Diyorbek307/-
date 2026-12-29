@@ -48,12 +48,23 @@ export async function startScene(holder: HTMLElement, still: boolean, poster?: (
   let ready = false, frames = 0, slow = 0, quality = 2;
   let time = still ? END : 0, last = 0, frame = 0, visible = true, drag: number | null = null;
   const m = new THREE.Matrix4();
+  // Грузовик при любом повороте остаётся в границах первого вида: не вылезает за край и не закрывает заголовок
+  let zoom = 1, corners: THREE.Vector3[] = [], limit: number[] | null = null;
+  const v = new THREE.Vector3();
+  const extent = () => {
+    const e = [0, 0, 0, 0];
+    for (const c of corners) { v.copy(c).applyMatrix4(camera.matrixWorldInverse); const x = v.x / -v.z, y = v.y / -v.z; e[0] = Math.max(e[0], -x); e[1] = Math.max(e[1], x); e[2] = Math.max(e[2], -y); e[3] = Math.max(e[3], y); }
+    return e;
+  };
+  const fit = () => {
+    camera.updateMatrixWorld();
+    const e = limit && extent(), k = e ? Math.min(1, ...e.map((x, i) => limit![i] / x)) : 1;
+    if (camera.zoom !== zoom * k) { camera.zoom = zoom * k; camera.updateProjectionMatrix(); }
+  };
 
   const draw = () => {
     const road = 26 * easeInOut(clamp((time - DRIVE) / (END - DRIVE)));
-    const away = scroll * scroll * 9;
-    root.position.x = away;
-    for (const w of wheels) w.rotation.z = -(away + road) / WHEEL;
+    for (const w of wheels) w.rotation.z = -road / WHEEL;
     let dip = 0;
     items.forEach((item, i) => {
       const t = clamp((time - DROP - i * STEP) / 0.62);
@@ -67,9 +78,10 @@ export async function startScene(holder: HTMLElement, still: boolean, poster?: (
     for (let i = 0; i < 24; i++) dashes.setMatrixAt(i, m.makeTranslation(((((i * 2.6 - road) % 62.4) + 62.4) % 62.4) - 31, 0.005, 2.7));
     dashes.instanceMatrix.needsUpdate = true;
 
-    const a = 0.55 + yaw + scroll * 0.7, p = 0.3 + pitch + scroll * 0.15;
+    const a = 0.55 + yaw + scroll * 0.35, p = 0.3 + pitch;
     camera.position.set(Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)).multiplyScalar(distance).add(target);
     camera.lookAt(target);
+    fit();
     renderer.render(scene, camera);
   };
 
@@ -95,9 +107,11 @@ export async function startScene(holder: HTMLElement, still: boolean, poster?: (
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio, quality));
     renderer.setSize(w, h);
-    camera.aspect = w / h;
-    camera.zoom = Math.min(1, (camera.aspect * FRAME.height) / FRAME.width);
-    camera.updateProjectionMatrix();
+    // --below: сколько холста ниже основного кадра, там только дорога и тень
+    const full = h - (parseFloat(getComputedStyle(holder).getPropertyValue("--below")) || 0);
+    camera.aspect = w / full;
+    camera.zoom = zoom = Math.min(1, (camera.aspect * FRAME.height) / FRAME.width);
+    camera.setViewOffset(w, full, 0, 0, w, h);
     if (ready) draw(); // до готовности рисовать рано: страница замрёт
   };
 
@@ -130,6 +144,9 @@ export async function startScene(holder: HTMLElement, still: boolean, poster?: (
   const start = time;
   time = END;
   draw();
+  const { min, max } = new THREE.Box3().setFromObject(root);
+  corners = [min.x, max.x].flatMap((x) => [min.y, max.y].flatMap((y) => [min.z, max.z].map((z) => new THREE.Vector3(x, y, z))));
+  limit = extent().map((x) => x * 1.03);
   const gl = renderer.getContext();
   gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
   time = start;

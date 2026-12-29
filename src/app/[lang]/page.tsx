@@ -22,7 +22,7 @@ export default async function Home(props: Props) {
   return (
     <>
       <section className="stage relative overflow-hidden rounded-b-[2.5rem] text-white lg:rounded-b-[5rem]">
-        <Hero3D hint={h.sceneHint} />
+        <Hero3D />
         <div className="wrap pointer-events-none relative pb-12 lg:flex lg:min-h-[44rem] lg:items-center lg:pb-40 lg:pt-14">
           <div className="*:pointer-events-auto lg:w-[46%]">
             <h1 className="text-[2.35rem] leading-none sm:text-6xl xl:text-7xl">{h.title}</h1>
@@ -38,8 +38,8 @@ export default async function Home(props: Props) {
             </p>
             <p className="mt-4 max-w-xl text-lg text-white/85 sm:text-xl lg:mt-6">{h.lead}</p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-7 lg:mt-8">
-              <a href="#request" className="btn-accent min-h-15 px-9 text-lg">{t.cta.request}</a>
-              <a href={tel} className="py-2 text-center text-xl font-semibold hover:underline">{contacts.phone}</a>
+              <a href="#request" className="btn-accent min-h-15 whitespace-nowrap px-9 text-lg">{t.cta.request}</a>
+              <a href={tel} className="whitespace-nowrap py-2 text-center text-xl font-semibold hover:underline">{contacts.phone}</a>
             </div>
           </div>
         </div>

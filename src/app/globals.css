@@ -10,7 +10,7 @@
   --color-accent: #ff5a00;
   --color-accent-dark: #e65100;
   --color-danger: #b91414;
-  --font-sans: var(--font-golos), system-ui, sans-serif;
+  --font-sans: var(--font-breve), var(--font-golos), system-ui, sans-serif;
   --font-display: var(--font-condensed), "Arial Narrow", sans-serif;
 }
 
@@ -54,6 +54,7 @@
    Пока сцена не загрузилась или 3D недоступно, сразу видна последняя фраза. */
 .stage { background: radial-gradient(60rem 34rem at 78% 58%, #4a2a18 0%, #2a2320 38%, transparent 72%), var(--color-graphite); }
 .scene-mask { mask-image: linear-gradient(to right, transparent 4%, #000 20%); }
+@media (width < 64rem) { .scene-mask { mask-image: linear-gradient(to right, transparent 4%, #000 20%), linear-gradient(to top, transparent, #000 14%); mask-composite: intersect; } }
 .hero-poster { animation: drive-in 1300ms var(--ease-out-strong); }
 [data-play] .hero-poster { opacity: 0; transition: opacity 0s 480ms; }
 @keyframes drive-in { from { transform: translateX(-115%); } }

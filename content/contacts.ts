@@ -12,13 +12,13 @@ export const contacts = {
   // ЗАПОЛНИТЬ: имя без @, например entertrade_uz
   telegram: "ЗАПОЛНИТЬ: имя в Telegram",
 
-  company: { ru: "ООО «ENTERTRADE»", uz: "«ENTERTRADE» МЧЖ" },
+  company: { ru: "ООО «ENTERTRADE»", uz: "«ENTERTRADE» MÇJ" },
   inn: "306889305",
-  city: { ru: "Самарканд", uz: "Самарқанд" },
-  street: { ru: "ул. Гагарина, 48", uz: "Гагарин кўчаси, 48" },
+  city: { ru: "Самарканд", uz: "Samarqand" },
+  street: { ru: "ул. Гагарина, 48", uz: "Gagarin köçasi, 48" },
   address: {
     ru: "г. Самарканд, ул. Гагарина, 48",
-    uz: "Самарқанд ш., Гагарин кўчаси, 48",
+    uz: "Samarqand ş., Gagarin köçasi, 48",
   },
 
   // Точка на карте. Проверьте, что метка стоит у вашего входа.

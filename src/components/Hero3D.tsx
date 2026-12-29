@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Render } from "./Render";
 
 /** Живая 3D-сцена. Библиотека загружается после текста и не задерживает открытие страницы. */
-export function Hero3D({ hint }: { hint: string }) {
+export function Hero3D() {
   const holder = useRef<HTMLDivElement>(null);
   const poster = useRef<HTMLImageElement>(null);
   const [state, setState] = useState<"loading" | "live" | "image">("loading");
@@ -31,16 +31,15 @@ export function Hero3D({ hint }: { hint: string }) {
   }, []);
 
   return (
-    <div className="relative h-[15.5rem] sm:h-96 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[62%] lg:pb-24">
+    <div className="relative h-[15.5rem] sm:h-96 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[62%]">
       {/* Пустой грузовик въезжает сразу, пока готовится живая сцена */}
       {state !== "image" && (
         <div className="scene-mask pointer-events-none absolute inset-0 lg:bottom-24">
           <img ref={poster} src="/3d/hero.webp" width={1452} height={800} alt="" fetchPriority="high" className="hero-poster size-full object-contain" />
         </div>
       )}
-      <div ref={holder} aria-hidden="true" className={`scene-mask relative size-full cursor-grab touch-pan-y transition-opacity duration-500 active:cursor-grabbing ${state === "live" ? "" : "opacity-0"}`} />
+      <div ref={holder} aria-hidden="true" className={`scene-mask relative size-full lg:[--below:96] cursor-grab touch-pan-y transition-opacity duration-500 active:cursor-grabbing ${state === "live" ? "" : "opacity-0"}`} />
       {state === "image" && <Render name="step-4" eager className="absolute inset-0 mx-auto h-full w-auto" />}
-      {state === "live" && <p aria-hidden="true" className="pointer-events-none absolute bottom-32 right-8 hidden text-sm text-white/65 lg:block">↔ {hint}</p>}
     </div>
   );
 }

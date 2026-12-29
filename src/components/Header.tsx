@@ -34,15 +34,15 @@ export function Header({ lang, nav, request, phone }: Props) {
       className="sticky top-0 z-40 border-b border-line bg-white"
       onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
     >
-      <div className="wrap flex h-16 items-center gap-4 lg:gap-8">
+      <div className="wrap flex h-16 items-center gap-4 lg:gap-5 xl:gap-8">
         <Link href={`/${lang}`} aria-label={`ENTERTRADE, ${nav.home}`} className="mr-auto py-2">
           <Logo />
         </Link>
         <nav aria-label={nav.main} className="hidden lg:block">
-          <ul className="flex gap-7">
+          <ul className="flex gap-5 xl:gap-7">
             {links.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} aria-current={current(l.href)} className="block border-b-2 border-transparent py-2 hover:border-accent aria-[current]:border-accent">
+                <Link href={l.href} aria-current={current(l.href)} className="block whitespace-nowrap border-b-2 border-transparent py-2 hover:border-accent aria-[current]:border-accent">
                   {l.label}
                 </Link>
               </li>
@@ -56,17 +56,17 @@ export function Header({ lang, nav, request, phone }: Props) {
               key={l}
               href={switchTo(l)}
               scroll={false}
-              hrefLang={l === "uz" ? "uz-Cyrl" : "ru"}
-              lang={l === "uz" ? "uz-Cyrl" : "ru"}
+              hrefLang={l === "uz" ? "uz-Latn" : "ru"}
+              lang={l === "uz" ? "uz-Latn" : "ru"}
               aria-current={l === lang ? "true" : undefined}
-              aria-label={l === "ru" ? "Русский" : "Ўзбекча"}
+              aria-label={l === "ru" ? "Русский" : "Özbekça"}
               className="grid size-10 place-items-center rounded-full hover:bg-line aria-[current]:bg-graphite aria-[current]:text-white aria-[current]:hover:bg-graphite"
             >
-              {l === "ru" ? "Ру" : "Ўз"}
+              {l === "ru" ? "Ру" : "Öz"}
             </Link>
           ))}
         </div>
-        <a href="#request" className="btn-accent hidden min-h-11 py-2 lg:inline-flex">{request}</a>
+        <a href="#request" className="btn-accent hidden min-h-11 whitespace-nowrap py-2 lg:inline-flex">{request}</a>
         <button type="button" aria-expanded={open} aria-controls="menu" aria-label={nav.menu} onClick={() => setOpen(!open)} className="-mr-2 grid size-11 place-items-center lg:hidden">
           <svg viewBox="0 0 24 24" className="size-7" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
             <path d={open ? "M5 5l14 14M19 5L5 19" : "M3 6h18M3 12h18M3 18h18"} />
