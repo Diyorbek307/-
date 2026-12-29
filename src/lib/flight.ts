@@ -42,24 +42,23 @@ export function createFlight(canvas: HTMLCanvasElement, set: FlightSet, onReady:
     for (let d = 0; d <= 8 && busy.size < 5; d++) for (const i of [at + d * way, at - d * way]) if (i >= a && i <= b) decode(i);
     if (busy.size < 2) for (let i = 0; i < count; i += 24) if (!ready.has(i) && files[i]) { decode(i); break; }
   };
-  const put = (b: ImageBitmap, alpha: number) => {
+  const put = (b: ImageBitmap) => {
     const k = Math.max(canvas.width / b.width, canvas.height / b.height), w = b.width * k, h = b.height * k;
-    ctx.globalAlpha = alpha;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(b, (canvas.width - w) / 2, (canvas.height - h) * 0.6, w, h);
   };
   const draw = () => {
     if (dead) return;
-    const lo = Math.floor(pos), mix = pos - lo, a = ready.get(lo), b = ready.get(lo + 1);
-    const i = a ? lo : nearest(Math.round(pos), (n) => ready.has(n));
+    // Всегда один целый кадр: если смешивать соседние, предметы двоятся
+    const i = nearest(Math.round(pos), (n) => ready.has(n));
     if (i < 0) return;
-    const key = `${i}:${a && b ? mix.toFixed(2) : 0}:${canvas.width}x${canvas.height}`;
+    const key = `${i}:${canvas.width}x${canvas.height}`;
     if (key === drawn) return;
     drawn = key;
-    put(ready.get(i)!, 1);
-    if (a && b && mix > 0.02) put(b, mix); // промежуток между кадрами
+    put(ready.get(i)!);
   };
   const resize = () => {
-    const r = canvas.getBoundingClientRect(), k = Math.min(devicePixelRatio, 2, 1600 / Math.max(r.width, 1)), w = Math.round(r.width * k), h = Math.round(r.height * k);
+    const r = canvas.getBoundingClientRect(), k = Math.min(devicePixelRatio, 2, 1920 / Math.max(r.width, 1)), w = Math.round(r.width * k), h = Math.round(r.height * k);
     if (w && h && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; draw(); }
   };
   resize();
