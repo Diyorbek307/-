@@ -8,7 +8,7 @@ export function CategoryIndex({ lang, heading: H, except }: { lang: Lang; headin
   return (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4">
       {categories.filter((c) => c.slug !== except).map((c) => (
-        <li key={c.slug} className="rise">
+        <li key={c.slug}>
           <TiltLink href={`/${lang}/catalog/${c.slug}`} className="cat plate flex h-full flex-col p-3 pt-0 [--cut:2.75rem] sm:p-5 sm:pt-0 sm:[--cut:3.5rem]">
             <Render name={c.slug} className="pointer-events-none -mt-3 w-full sm:-mt-5" />
             <span aria-hidden="true" className="scale mt-1 text-field" />

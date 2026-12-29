@@ -2,65 +2,56 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import type { Dictionary } from "@content/ru.ts";
 import { story } from "@content/story.ts";
-import { createFlight } from "@/lib/flight.ts";
 
 type Props = { t: Dictionary["home"]["story"]; request: string };
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
-/** История при прокрутке: полёт камеры, ролик перематывается прокруткой. Без JavaScript, при отключённой анимации и экономии трафика это обычные картинки с подписями. */
+/** История при прокрутке: камера приближается, сцены перетекают одна в другую. Без JavaScript и при отключённой анимации это обычные картинки с подписями. */
 export function Story({ t, request }: Props) {
-  const section = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), film3d = useRef<HTMLVideoElement>(null), bar = useRef<HTMLSpanElement>(null);
+  const section = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), bar = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const root = section.current!, fill = bar.current!, view = film3d.current!, box = stage.current!, scenes = [...root.querySelectorAll<HTMLElement>(".story-scene")], texts = scenes.map((s) => s.querySelector<HTMLElement>(".story-text")!);
+    const root = section.current!, fill = bar.current!, box = stage.current!, scenes = [...root.querySelectorAll<HTMLElement>(".story-scene")], texts = scenes.map((s) => s.querySelector<HTMLElement>(".story-text")!), shots = scenes.map((s) => s.querySelector("img")!);
     if (getComputedStyle(box).position !== "sticky") return;
-    let film: ReturnType<typeof createFlight> | undefined;
     let top = 0, run = 1; // место блока на странице: меряем при смене размера, а не в каждом кадре
     const measure = () => { const r = root.getBoundingClientRect(); top = r.top + scrollY - parseFloat(getComputedStyle(box).top); run = r.height - box.offsetHeight; };
-    let shown = -1, scene = -1;
-    const was: string[] = [];
-    let tired = false;
-    const slow: boolean[] = [];
-    /** Устройство не успевает (слабое или занято): вместо ролика остаются картинки сцен, с ними прокрутка плавная */
-    const watch = (ms: number) => {
-      if (!film || !("live" in root.dataset)) return;
-      slow.push(ms > 50);
-      if (slow.length > 40) slow.shift();
-      if (slow.filter(Boolean).length < 14) return;
-      tired = true;
-      delete root.dataset.live;
-      film.dispose();
-      film = undefined;
-    };
-    let cur = -1, frame = 0, last = 0, dead = false;
-    const stop = new AbortController(), tall = matchMedia("(max-aspect-ratio: 1/1)");
+    const was: string[] = [], ready = shots.map(() => false), stop = new AbortController();
+    let cur = 0, frame = 0, last = 0, dead = false;
 
     const goal = () => (run > 0 ? clamp((scrollY - top) / run) : 0); // при уходе со страницы высота становится нулевой
     /** Доля прокрутки → номер сцены с дробной частью */
     const sceneAt = (p: number) => { let i = 6; while (i && p * 100 < story.starts[i]) i--; const a = story.starts[i], b = story.starts[i + 1] ?? 100; return i + (p * 100 - a) / (b - a); };
+    /** Меняем только прозрачность и transform: это делает видеокарта, страница не пересчитывается */
     const paint = () => {
-      if (dead || cur === shown) return;
-      shown = cur;
-      const t = sceneAt(cur), now = Math.min(6, Math.floor(t));
-      film?.show(cur);
+      if (dead) return;
+      const t = sceneAt(cur), fade = story.fade;
       fill.style.transform = `scaleY(${cur})`;
-      texts.forEach((el, i) => {
-        const show = i ? clamp((t - i - 0.06) / 0.12) : 1, hide = i < 6 ? clamp((t - i - 0.84) / 0.1) : 0, k = show * (1 - hide);
-        const y = (1 - show) * 28 - hide * 18, key = `${k}:${y}`;
-        if (was[i] === key) return; // подпись не изменилась
+      const seen = shots.map((_, i) => (!i ? 1 : ready[i] ? clamp((t - i + fade) / fade) : 0));
+      shots.forEach((el, i) => {
+        // Сцену под непрозрачной не рисуем. Соседние держим наготове, чтобы их появление не давало рывка
+        const covered = seen.slice(i + 1).includes(1), near = Math.abs(t - i - 0.5) < 1.5, zoom = 1 + story.zoom * clamp((t - i + fade) / (1 + fade));
+        const key = covered || (!seen[i] && !near) ? "" : `${Math.max(seen[i], 0.001)}:${zoom.toFixed(5)}`;
+        if (was[i] === key) return;
         was[i] = key;
+        el.style.visibility = key ? "visible" : "hidden";
+        if (key) { el.style.opacity = String(Math.max(seen[i], 0.001)); el.style.transform = `scale(${zoom.toFixed(5)})`; }
+      });
+      texts.forEach((el, i) => {
+        const show = i ? clamp((t - i + 0.1) / 0.12) : 1, hide = i < 6 ? clamp((t - i - 0.76) / 0.1) : 0, k = show * (1 - hide);
+        const y = (1 - show) * 28 - hide * 18, key = `${k}:${y}`;
+        if (was[i + 7] === key) return; // подпись не изменилась
+        was[i + 7] = key;
         el.style.opacity = String(k);
         el.style.visibility = k > 0 ? "visible" : "hidden";
         el.style.transform = `translateY(${y}px)`;
         el.toggleAttribute("data-in", k > 0.05);
       });
-      if (now !== scene) { scene = now; scenes.forEach((s, i) => s.toggleAttribute("data-on", i === now)); }
     };
     const tick = (time: number) => {
       frame = 0;
-      if (last) watch(time - last);
       const dt = last ? Math.min(0.1, (time - last) / 1000) : 0.016, to = goal();
+      if (to === cur) { last = 0; return; }
       cur += (to - cur) * (1 - Math.exp(-dt * story.smooth));
       if (Math.abs(to - cur) < 0.0002) cur = to;
       paint();
@@ -69,26 +60,26 @@ export function Story({ t, request }: Props) {
     };
     const wake = () => { if (!frame && !dead) frame = requestAnimationFrame(tick); };
 
-    const load = () => {
-      if (film || dead || tired || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
-      film = createFlight(view, { ...(tall.matches ? story.phone : story.desktop), version: story.version }, () => { root.dataset.live = ""; });
-      film.show(cur);
-    };
-    /** Телефон повернули: другой набор кадров */
-    const turn = () => { if (!film) return; film.dispose(); film = undefined; delete root.dataset.live; load(); };
+    /** Сцена показывается, только когда картинка скачана и раскодирована: до этого видна предыдущая */
+    shots.forEach((el, i) => {
+      const done = () => { const ok = () => { ready[i] = true; paint(); }; el.decode().then(ok, ok); };
+      el.addEventListener("load", done, { signal: stop.signal });
+      if (el.complete && el.naturalWidth) done();
+    });
+    /** Скачиваем картинки заранее, пока посетитель смотрит первый экран */
+    const load = () => shots.forEach((el) => { el.loading = "eager"; });
 
+    root.dataset.live = "";
     measure();
     cur = goal();
     paint();
-    const on = (el: EventTarget, type: string, fn: () => void) => el.addEventListener(type, fn, { signal: stop.signal, passive: true });
-    on(window, "scroll", () => { load(); if (goal() !== cur) wake(); });
-    tall.addEventListener("change", turn, { signal: stop.signal });
-    const timer = setTimeout(load, 3500); // ролик первого экрана к этому времени уже скачан
+    addEventListener("scroll", wake, { signal: stop.signal, passive: true });
+    const timer = setTimeout(load, scrollY > 100 ? 0 : 1200);
+    addEventListener("scroll", load, { signal: stop.signal, passive: true, once: true });
     const sized = new ResizeObserver(() => { measure(); cur = goal(); paint(); });
     sized.observe(box);
     sized.observe(document.body); // блоки выше могли стать выше или ниже
-    if (scrollY > 100) load();
-    return () => { dead = true; stop.abort(); clearTimeout(timer); cancelAnimationFrame(frame); sized.disconnect(); film?.dispose(); };
+    return () => { dead = true; stop.abort(); clearTimeout(timer); cancelAnimationFrame(frame); sized.disconnect(); };
   }, []);
 
   return (
@@ -116,7 +107,6 @@ export function Story({ t, request }: Props) {
               );
             })}
           </ol>
-          <video ref={film3d} muted playsInline preload="none" tabIndex={-1} aria-hidden="true" className="story-film" />
           <a href="#story-end" className="story-skip">{t.skip}</a>
           <span aria-hidden="true" className="story-bar"><span ref={bar} /></span>
         </div>

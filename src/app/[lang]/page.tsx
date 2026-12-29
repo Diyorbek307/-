@@ -78,7 +78,7 @@ export default async function Home(props: Props) {
           <h2 id="steps" className="h-section">{h.stepsTitle}</h2>
           <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
             {h.steps.map((s, i) => (
-              <li key={s.title} className="rise plate grid grid-cols-[6.5rem_1fr] items-center gap-4 p-4 [--edge:#4a5058] [--fill:#23272c] sm:block sm:p-6">
+              <li key={s.title} className="plate grid grid-cols-[6.5rem_1fr] items-center gap-4 p-4 [--edge:#4a5058] [--fill:#23272c] sm:block sm:p-6">
                 <Render name={`step-${i + 1}`} className="w-full sm:mx-auto sm:w-56" />
                 <div>
                   <span aria-hidden="true" className="scale mb-4 mt-2 hidden text-white/45 sm:block" style={{ "--fill-x": (i + 1) / 4 } as CSSProperties} />
@@ -97,11 +97,11 @@ export default async function Home(props: Props) {
             <h2 id="why" className="h-section">{h.whyTitle}</h2>
             <p className="mt-5 max-w-lg text-lg text-steel">{h.whyText}</p>
           </div>
-          <Render name="one" className="rise mx-auto w-full max-w-2xl lg:-my-16" />
+          <Render name="one" className="mx-auto w-full max-w-2xl lg:-my-16" />
         </div>
         <ul className="mt-12 grid gap-4 lg:mt-16 lg:grid-cols-3">
           {h.why.map((w, i) => (
-            <li key={w.title} className="rise plate p-6 [--cut:2.5rem] sm:p-8">
+            <li key={w.title} className="plate p-6 [--cut:2.5rem] sm:p-8">
               <Render name={`why-${i + 1}`} className="mx-auto w-full max-w-72" />
               <span aria-hidden="true" className="scale mb-5 mt-3 block text-field" style={{ "--fill-x": 1 / 3 } as CSSProperties} />
               <h3 className="text-3xl leading-tight">{w.title}</h3>

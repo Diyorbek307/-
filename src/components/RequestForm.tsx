@@ -134,7 +134,7 @@ export function RequestForm({ lang, t, phone }: Props) {
 
       <div>
         <label htmlFor="f-comment" className="mb-1.5 block font-semibold">{t.comment}</label>
-        <textarea id="f-comment" rows={3} maxLength={2000} className="field h-auto py-3" placeholder={t.commentPlaceholder} value={draft.comment} onChange={(e) => setDraft({ comment: e.target.value })} {...invalid("comment")} />
+        <textarea id="f-comment" rows={3} maxLength={2000} className="field h-auto min-h-26 resize-none field-sizing-content py-3" placeholder={t.commentPlaceholder} value={draft.comment} onChange={(e) => setDraft({ comment: e.target.value })} {...invalid("comment")} />
         {error("comment")}
       </div>
 
