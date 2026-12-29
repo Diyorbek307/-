@@ -57,7 +57,7 @@ export function Story({ t, request }: Props) {
 
     const load = () => {
       if (film || dead || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
-      film = createFlight(view, tall.matches ? story.phone : story.desktop, () => { root.dataset.live = ""; });
+      film = createFlight(view, { ...(tall.matches ? story.phone : story.desktop), version: story.version }, () => { root.dataset.live = ""; });
       film.show(cur);
     };
     /** Телефон повернули: другой набор кадров */

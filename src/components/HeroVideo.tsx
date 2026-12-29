@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { videoType } from "@/lib/video.ts";
 
-const at = (name: string) => `/video/${name}?v=2`;
+const at = (name: string) => `/video/${name}?v=3`;
 
 /** Первый экран: ролик с грузовиком (tools/truck.py). До запуска виден первый кадр. Если видео не идёт или движение отключено в системе, виден последний: грузовик уже загружен. */
 export function HeroVideo() {
@@ -12,7 +13,7 @@ export function HeroVideo() {
     const el = video.current!;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setState("still");
     el.muted = true; // без этого телефоны не дают запустить видео само
-    el.src = at(matchMedia("(min-width: 1024px)").matches ? "truck.mp4" : "truck-m.mp4");
+    el.src = at(`${matchMedia("(min-width: 1024px)").matches ? "truck" : "truck-m"}.${videoType(el)}.mp4`);
     el.play().catch((e: Error) => { if (e.name !== "AbortError") setState("still"); });
     return () => { el.pause(); el.removeAttribute("src"); el.load(); };
   }, []);

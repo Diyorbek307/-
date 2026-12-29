@@ -30,7 +30,7 @@ export default async function About(props: Props) {
   ];
   return (
     <>
-      <PageHead lang={lang} title={t.about.title} lead={t.about.lead} path="/about" photo="/3d/story/7.webp?v=2" />
+      <PageHead lang={lang} title={t.about.title} lead={t.about.lead} path="/about" photo="/3d/story/7.webp?v=3" />
       <div className="wrap grid items-center gap-12 py-16 lg:grid-cols-[6fr_5fr] lg:gap-20 lg:py-24">
         <div>
           <p className="font-display text-3xl font-extrabold leading-[1.15] tracking-tight sm:text-4xl">{t.about.paragraphs[0]}</p>
@@ -70,7 +70,7 @@ export default async function About(props: Props) {
         <ul className="mt-10 grid gap-4 lg:grid-cols-2">
           {t.about.forWhom.map((x, n) => (
             <li key={x.title} className="shot relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden bg-graphite p-6 pr-14 text-white sm:min-h-[30rem] sm:p-10 sm:pr-16">
-              <img src={`/3d/story/${[4, 6][n]}.webp?v=2`} width={1600} height={900} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover" />
+              <img src={`/3d/story/${[4, 6][n]}.webp?v=3`} width={1600} height={900} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover" />
               <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-[#0d1015] from-25% to-transparent to-90%" />
               <h3 className="text-4xl leading-none">{x.title}</h3>
               <p className="mt-4 max-w-lg text-lg">{x.text}</p>
