@@ -24,6 +24,7 @@ const config: NextConfig = {
         ],
       },
       // Кадры полёта не меняются: при повторном визите берутся из памяти браузера
+      { source: "/video/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/3d/flight/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
     ];
   },

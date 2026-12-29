@@ -68,7 +68,7 @@ export function RequestForm({ lang, t, phone }: Props) {
         <p className="mt-6 text-steel">{t.successNumber}</p>
         <p data-testid="number" className="font-display text-4xl font-extrabold tabular-nums sm:text-6xl">{number}</p>
         <p className="mt-6 max-w-md text-lg">{t.successText}</p>
-        <button type="button" className="btn-line mt-8" onClick={() => { opened.current = Date.now(); setNumber(null); }}>{t.another}</button>
+        <button type="button" className="btn-dark mt-8" onClick={() => { opened.current = Date.now(); setNumber(null); }}>{t.another}</button>
       </div>
     );
   }
@@ -99,7 +99,7 @@ export function RequestForm({ lang, t, phone }: Props) {
 
       <div>
         <p className="mb-1.5 font-semibold" id="file-label">{t.file}</p>
-        <div className="relative rounded-3xl border-2 border-dashed border-field p-5 focus-within:border-graphite focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-accent hover:bg-paper">
+        <div className="relative border-2 border-dashed border-field p-5 focus-within:border-graphite focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-accent hover:bg-paper">
           <p className="break-all font-semibold underline decoration-accent decoration-2 underline-offset-4">{draft.file ? draft.file.name : t.filePick}</p>
           <p className="mt-1 text-sm text-steel" id="file-hint">
             {draft.file ? `${(draft.file.size / 1048576).toFixed(2)} МБ` : t.fileHint}
@@ -138,7 +138,7 @@ export function RequestForm({ lang, t, phone }: Props) {
         {error("comment")}
       </div>
 
-      {errors.content && <p id="e-content" className="rounded-2xl bg-[#ffeceb] px-5 py-3 font-medium text-danger">{t.errors[errors.content]}</p>}
+      {errors.content && <p id="e-content" className="border-l-4 border-danger bg-[#ffeceb] px-5 py-3 font-medium text-danger">{t.errors[errors.content]}</p>}
 
       <fieldset>
         <legend className="mb-3 text-steel">{t.optional}</legend>
@@ -167,7 +167,7 @@ export function RequestForm({ lang, t, phone }: Props) {
         </button>
         <div role="alert">
           {formError && (
-            <div className="mt-4 rounded-2xl bg-[#ffeceb] p-5">
+            <div className="mt-4 border-l-4 border-danger bg-[#ffeceb] p-5">
               <p className="font-medium text-danger">{t.errors[formError]}</p>
               {formError !== "form" && (
                 <p className="mt-2">{t.failPhone} <a href={`tel:${phone.replace(/\s/g, "")}`} className="whitespace-nowrap font-semibold underline">{phone}</a></p>

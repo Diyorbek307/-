@@ -11,11 +11,11 @@ export function TiltLink({ href, className, children }: { href: string; classNam
     const x = (e.clientX - r.left) / r.width - 0.5;
     const y = (e.clientY - r.top) / r.height - 0.5;
     el.dataset.tilt = "";
-    el.style.transform = `perspective(800px) rotateX(${-y * 16}deg) rotateY(${x * 20}deg)`;
+    el.style.transform = `perspective(800px) rotateX(${-y * 5}deg) rotateY(${x * 7}deg)`;
   };
   const leave = (e: PointerEvent<HTMLAnchorElement>) => {
     delete e.currentTarget.dataset.tilt;
     e.currentTarget.style.transform = "";
   };
-  return <Link href={href} className={`card-3d ${className}`} onPointerMove={move} onPointerLeave={leave}>{children}</Link>;
+  return <Link href={href} className={`${className}`} onPointerMove={move} onPointerLeave={leave}>{children}</Link>;
 }

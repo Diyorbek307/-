@@ -82,6 +82,7 @@ export async function warm(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
 
 /** Склеивает неподвижные детали с одним материалом: видеокарте намного легче */
 export function bake(root: THREE.Object3D) {
+  if ((globalThis as { NO_BAKE?: boolean }).NO_BAKE) return root;
   root.updateMatrixWorld(true);
   const inverse = root.matrixWorld.clone().invert(), sets = new Map<THREE.Material, THREE.Mesh[]>();
   root.traverse((o) => {
@@ -121,7 +122,7 @@ function toOrange(material: THREE.MeshStandardMaterial) {
 const files = ["bag", "box", "drill", "fittings"] as const;
 const loaded: Record<string, THREE.Object3D> = {};
 let loading: Promise<void> | undefined;
-export const loadModels = (base = "/3d/models/") => (loading ??= (async () => {
+export const loadModels = (base = "/tools/three/models/") => (loading ??= (async () => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   await Promise.all(files.map(async (f) => {
     const { scene } = await loader.loadAsync(`${base}${f}.glb`);

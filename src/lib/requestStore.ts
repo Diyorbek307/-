@@ -44,5 +44,11 @@ export function addNamedItem(name: string, unit: UnitId) {
   else setDraft({ items: [...draft.items, { ...blank(++lastId), name, unit }] });
 }
 
+/** То же, но с количеством. Если товар уже в списке, меняет его количество. */
+export function setNamedItem(name: string, qty: string, unit: UnitId) {
+  addNamedItem(name, unit);
+  updateItem(draft.items.find((i) => i.name === name)!.id, { qty, unit });
+}
+
 const subscribe = (l: () => void) => (listeners.add(l), () => void listeners.delete(l));
 export const useDraft = () => useSyncExternalStore(subscribe, () => draft, () => empty);

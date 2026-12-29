@@ -58,7 +58,7 @@ export function ItemsEditor({ lang, t, errors = {}, messages }: Props) {
                 <select className="field px-2" aria-label={`${t.unit} ${i + 1}`} value={item.unit} onChange={(e) => updateItem(item.id, { unit: e.target.value as UnitId })}>
                   {units.map((u) => <option key={u.id} value={u.id}>{u[lang]}</option>)}
                 </select>
-                <button type="button" aria-label={`${t.removeItem} ${i + 1}`} onClick={() => removeItem(item.id)} className="grid h-12 place-items-center rounded-full text-steel hover:bg-paper hover:text-graphite">
+                <button type="button" aria-label={`${t.removeItem} ${i + 1}`} onClick={() => removeItem(item.id)} className="grid h-12 place-items-center text-steel hover:bg-paper hover:text-graphite">
                   <svg viewBox="0 0 16 16" className="size-4" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" /></svg>
                 </button>
               </div>
@@ -71,7 +71,7 @@ export function ItemsEditor({ lang, t, errors = {}, messages }: Props) {
       </ul>
       {items.length < MAX_ITEMS && (
         <button type="button" onClick={add} className="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold hover:underline">
-          <span aria-hidden="true" className="grid size-6 place-items-center rounded-full bg-accent text-lg leading-none">+</span>
+          <span aria-hidden="true" className="grid size-6 place-items-center bg-accent text-lg leading-none">+</span>
           {t.addItem}
         </button>
       )}

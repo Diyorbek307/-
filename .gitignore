@@ -11,3 +11,4 @@ next-env.d.ts
 .claude
 AGENTS.md
 .story-frames/
+__pycache__

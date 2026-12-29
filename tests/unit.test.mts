@@ -3,6 +3,7 @@ import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { estimate } from "../src/lib/calc.ts";
 import { contentMatches, safeFileName } from "../src/lib/fileCheck.ts";
 import { allow } from "../src/lib/rateLimit.ts";
 import { dateKey, nextNumber } from "../src/lib/storage.ts";
@@ -80,4 +81,13 @@ test("Render без диска: номера не начинаются зано�
   assert.match(await nextNumber(new Date("2026-12-27T10:00:00Z")), /^ET-20261227-\d{6}$/);
   delete process.env.RENDER;
   process.env.DATA_DIR = dir;
+});
+
+test("мини-расчёт", () => {
+  assert.deepEqual(estimate(0, 200, "10", "3", ""), { area: 30, amount: 6.3 });
+  assert.deepEqual(estimate(1, 250, "10", "3", "4"), { area: 26, amount: 2785 });
+  assert.deepEqual(estimate(2, 0, "4,5", "2", ""), { area: 9, amount: 9.9 });
+  assert.equal(estimate(4, 0, "10", "3", "").amount, 11);
+  assert.equal(estimate(0, 200, "", "3", "").amount, 0);
+  assert.equal(estimate(0, 200, "2", "2", "9").amount, 0);
 });

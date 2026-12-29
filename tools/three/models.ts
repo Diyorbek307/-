@@ -9,7 +9,7 @@ export { loadModels } from "./kit.ts";
 // Из них же tools/render3d.mjs делает картинки в public/3d.
 
 const brickPits = once(() => pits(260, 2.4));
-const T = {
+export const T = {
   concrete: once(() => mat("#ffffff", 0.95, 0, { ...rough("#d9dad7", 900, 1.8, 0.16), bumpScale: 2 })),
   bricks: ["#a8482c", "#96402a", "#b5553a", "#8b3a27"].map((c) => once(() => mat(c, 0.92, 0, { bumpMap: brickPits(), bumpScale: 3 }))),
   pallet: once(() => mat("#ffffff", 0.85, 0, { map: wood("#c49a63", 5) })),

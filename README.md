@@ -60,7 +60,8 @@
 
 - `contacts.ts`: телефон, адрес, реквизиты, точка на карте, адрес сайта
 - `ru.ts` и `uz.ts`: все тексты
-- слова, которые меняются в анимации: `words` в `ru.ts` и `uz.ts`. Их восемь, по порядку товаров в кузове (`LOAD` в `src/three/models.ts`)
+- слова, которые меняются в анимации: `words` в `ru.ts` и `uz.ts`. Их восемь, по порядку падения товаров в кузов (`LOAD` в `tools/three/models.ts`)
+- нормы мини-расчёта (сколько кирпича, краски и так далее на 1 м²): `src/lib/calc.ts`
 - `categories.ts`: категории и подкатегории
 - `units.ts`: единицы измерения в форме
 
@@ -178,8 +179,10 @@ cd entertrade && git pull && npm ci && npm run build && pm2 restart entertrade
 
 - `npm test`: тесты. Сначала выполните `npm run build`, настоящий Telegram не нужен.
 - `npm run typecheck`: проверка типов.
-- 3D-модели: товары в `src/three/models.ts`, грузовик в `src/three/truck.ts`, фактуры в `src/three/textures.ts`. После изменений обновите картинки: `node tools/render3d.mjs` (нужен Edge или Chrome).
-- Мешок, коробка, дрель и фитинги в `public/3d/models` взяты с [Poly Haven](https://polyhaven.com/models), лицензия CC0: можно использовать в коммерции без указания автора.
-- Живая сцена первого экрана: `src/three/heroScene.ts`. Сначала въезжает картинка `public/3d/hero.webp`, потом её незаметно заменяет 3D. Если 3D на устройстве недоступно, показывается картинка.
+- Картинки товаров и ролик с грузовиком сняты в Blender. Модели: товары в `tools/three/models.ts`, грузовик в `tools/three/truck.ts`, материалы и свет в `tools/studio.py`. Порядок: `node tools/export3d.mjs` (нужен Edge или Chrome), затем
+  - товары: `blender -b --factory-startup -P tools/goods.py -- 1400 128`, потом `node tools/goods.mjs`;
+  - ролик: `blender -b --factory-startup -P tools/truck.py -- pc 1920 64`, то же с `phone 1080 64`, потом `node tools/truck.mjs` (нужен ffmpeg). Затем увеличьте номер версии в `src/components/HeroVideo.tsx`.
+- Мешок, коробка, дрель и фитинги в `tools/three/models` взяты с [Poly Haven](https://polyhaven.com/models), лицензия CC0: можно использовать в коммерции без указания автора.
+- Первый экран: ролик `public/video/truck.mp4` (на телефоне `truck-m.mp4`), один раз проигрывается без звука. Если видео не запустилось или в системе отключена анимация, видна картинка с загруженным грузовиком.
 - При сборке нужен интернет: шрифты скачиваются с Google и дальше раздаются с вашего сайта.
 - История при прокрутке: длина, плавность и проценты сцен в `content/story.ts`, тексты в `content/ru.ts` и `content/uz.ts` (раздел `story`). Сам полёт это готовые кадры в `public/3d/flight`: сцена и путь камеры в `tools/story.py`, новый рендер командой `node tools/story.mjs` (нужны Blender 4.5 и видеокарта RTX). После рендера увеличьте `version` в `content/story.ts`. Модели мешков, дрели и фитингов: Poly Haven (CC0), папка с ними задаётся переменной `STORY_MODELS`.

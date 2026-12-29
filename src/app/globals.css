@@ -31,54 +31,100 @@
 @utility wrap { @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8; }
 @utility h-page { @apply text-[2.75rem] leading-[0.98] sm:text-6xl lg:text-7xl; }
 @utility h-section { @apply text-4xl leading-none sm:text-5xl lg:text-6xl; }
+/* Форма сайта: лист металла со срезанным углом. --cut: размер среза, --fill: заливка, --edge: линия по краю.
+   Рисуется под содержимым, поэтому рамка фокуса и выступающие картинки не обрезаются. */
+@utility plate {
+  position: relative; isolation: isolate;
+  &::before, &::after { content: ""; position: absolute; z-index: -1; inset: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut, 1.5rem)), calc(100% - var(--cut, 1.5rem)) 100%, 0 100%); transition: background-color 180ms ease; }
+  &::before { background: var(--edge, var(--color-line)); }
+  &::after { inset: 1px; background: var(--fill, #fff); }
+}
+/* Большие тёмные блоки: срезы по углам */
+@utility bevel-b { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--b)), calc(100% - var(--b)) 100%, var(--b) 100%, 0 calc(100% - var(--b))); --b: 2rem; @media (width >= 64rem) { --b: 4.5rem; } }
+@utility bevel-t { clip-path: polygon(var(--b) 0, calc(100% - var(--b)) 0, 100% var(--b), 100% 100%, 0 100%, 0 var(--b)); --b: 2rem; @media (width >= 64rem) { --b: 4.5rem; } }
+@utility bevel-x { clip-path: polygon(var(--b) 0, 100% 0, 100% calc(100% - var(--b)), calc(100% - var(--b)) 100%, 0 100%, 0 var(--b)); --b: 2rem; @media (width >= 64rem) { --b: 4.5rem; } }
 @utility btn {
-  @apply inline-flex min-h-13 items-center rounded-full justify-center gap-2 px-6 py-3 text-center text-base font-semibold transition-colors touch-manipulation;
+  @apply inline-flex min-h-13 items-center justify-center gap-3 px-6 py-3 text-center text-base font-semibold touch-manipulation;
+  position: relative; isolation: isolate; transition: transform 120ms var(--ease-out-strong);
+  &::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--fill); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.9rem), calc(100% - 0.9rem) 100%, 0 100%); transition: background-color 150ms ease; }
+  &::after { content: ""; flex: none; width: 1.15rem; height: 1.15rem; background: currentColor; mask: var(--icon, var(--icon-arrow)) center / contain no-repeat; transition: transform 200ms var(--ease-out-strong); }
+  &:active { transform: scale(0.98); }
+  @media (hover: hover) and (pointer: fine) { &:hover::after { transform: var(--icon-move, translateX(4px)); } }
 }
-/* Объёмные кнопки: видна нижняя грань, при нажатии кнопка опускается */
-@utility btn-3d {
-  box-shadow: 0 5px 0 var(--btn-edge, #a93c00), 0 12px 20px -8px rgb(0 0 0 / 0.35);
-  transition: transform 120ms var(--ease-out-strong), box-shadow 120ms var(--ease-out-strong), background-color 150ms ease;
-  &:active { transform: translateY(5px); box-shadow: 0 0 0 var(--btn-edge, #a93c00), 0 3px 6px -2px rgb(0 0 0 / 0.35); }
+@utility btn-accent { @apply btn text-graphite; --fill: var(--color-accent); @media (hover: hover) { &:hover { --fill: #ff7a30; } } }
+@utility btn-dark { @apply btn text-white; --fill: var(--color-graphite); @media (hover: hover) { &:hover { --fill: #3a4149; } } }
+/* Шкала рулетки. При наведении на карточку заполняется слева направо */
+@utility scale {
+  position: relative; height: 0.75rem; border-top: 1px solid currentColor;
+  background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 50px) 0 0 / 100% 100%, repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 10px) 0 0 / 100% 50% no-repeat;
+  &::after { content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 3px; background: var(--color-accent); transform: scaleX(var(--fill-x, 0)); transform-origin: left; transition: transform 450ms var(--ease-out-strong); }
 }
-@utility btn-accent { @apply btn btn-3d bg-accent text-graphite hover:bg-[#ff7a30]; }
-@utility btn-line { @apply btn border-2 border-graphite text-graphite hover:bg-graphite hover:text-white; }
 @utility field {
-  @apply block h-12 w-full min-w-0 rounded-2xl border border-field bg-white px-4 text-base text-graphite placeholder:text-steel;
+  @apply block h-12 w-full min-w-0 rounded-[3px] border border-field bg-white px-4 text-base text-graphite placeholder:text-steel;
   &[aria-invalid="true"] { @apply border-danger bg-[#fff5f4]; }
 }
 @utility link { @apply underline decoration-accent decoration-2 underline-offset-4 hover:bg-accent; }
 
-:root { --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1); }
+:root {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M2 10h15M11 4l6 6-6 6'/%3E%3C/svg%3E");
+  --icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M10 3v14M3 10h14'/%3E%3C/svg%3E");
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M3 10.5l5 5L17.5 5'/%3E%3C/svg%3E");
+}
 
-/* Первый экран: слова меняются, когда товары падают в кузов (data-play ставит Hero3D).
-   Пока сцена не загрузилась или 3D недоступно, сразу видна последняя фраза. */
+/* Первый экран: слова меняются, когда товары падают в кузов (data-play ставит HeroVideo).
+   Пока видео не пошло, видна последняя фраза. */
 .stage { background: radial-gradient(60rem 34rem at 78% 58%, #4a2a18 0%, #2a2320 38%, transparent 72%), var(--color-graphite); }
-.scene-mask { mask-image: linear-gradient(to right, transparent 4%, #000 20%); }
-@media (width < 64rem) { .scene-mask { mask-image: linear-gradient(to right, transparent 4%, #000 20%), linear-gradient(to top, transparent, #000 14%); mask-composite: intersect; } }
-.hero-poster { animation: drive-in 1300ms var(--ease-out-strong); }
-[data-play] .hero-poster { opacity: 0; transition: opacity 0s 480ms; }
-@keyframes drive-in { from { transform: translateX(-115%); } }
+/* Ролик. На телефоне над текстом, на компьютере во весь экран с затемнением под текстом */
+.hero-film { position: relative; aspect-ratio: 3 / 2; mask-image: linear-gradient(#000 72%, transparent); }
+.hero-film img, .hero-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
+@media (width >= 64rem) {
+  .hero-film { position: absolute; inset: auto 0 0; aspect-ratio: 2 / 1; mask-image: linear-gradient(transparent, #000 30%); }
+  .hero-film::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(13 14 16 / 0.92), rgb(13 14 16 / 0.72) 34%, transparent 58%); }
+}
+@media (width >= 80rem) { .hero-film { inset: 0; aspect-ratio: auto; mask-image: none; } }
 .word, .word-last { grid-area: 1 / 1; }
 .word { opacity: 0; }
 [data-play] .word { animation: word-pass 360ms linear; }
-[data-play] .word-last { animation: word-stay 400ms var(--ease-out-strong) backwards; }
+[data-play] .word-last { animation: word-stay 3300ms linear 2950ms; }
 @keyframes word-pass {
   0% { opacity: 0; transform: translateY(35%) rotateX(-60deg); }
   25%, 80% { opacity: 1; transform: none; }
   100% { opacity: 0; transform: translateY(-35%) rotateX(60deg); }
 }
-@keyframes word-stay { from { opacity: 0; transform: translateY(35%); } }
+@keyframes word-stay { 0% { opacity: 1; transform: none; } 3%, 88% { opacity: 0; transform: translateY(35%); } 97%, 100% { opacity: 1; transform: none; } }
 
-/* Карточки в пространстве: содержимое висит над поверхностью */
-.card-3d { transform-style: preserve-3d; transition: transform 500ms var(--ease-out-strong), background-color 200ms ease; }
-.card-3d[data-tilt] { transition-duration: 90ms, 200ms; }
-/* Круглый подиум: товар выступает за край */
-.podium { background: radial-gradient(circle at 35% 25%, #f4f6f8, #d3d8de 78%); box-shadow: inset 0 -14px 28px -14px rgb(27 30 34 / 0.22), 0 22px 30px -20px rgb(27 30 34 / 0.45); }
-.podium::after { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity 250ms ease; background: radial-gradient(circle at 35% 25%, #ff9a5c, #ff5a00 78%); }
-.card-3d:focus-visible .podium::after { opacity: 1; }
-@media (hover: hover) and (pointer: fine) { .card-3d:hover .podium::after { opacity: 1; } }
-.pop-1 { transform: translateZ(28px); }
-.pop-2 { transform: translateZ(64px); }
+/* Раздел в шапке: под открытым разделом шкала рулетки */
+.nav-link { position: relative; }
+.nav-link::after { content: ""; position: absolute; inset: auto 0 0; height: 0.6rem; border-bottom: 3px solid var(--color-accent); background: repeating-linear-gradient(90deg, var(--color-accent) 0 1px, transparent 1px 8px); clip-path: inset(0 100% 0 0); transition: clip-path 220ms var(--ease-out-strong); }
+.nav-link[aria-current]::after, .nav-link:focus-visible::after { clip-path: inset(0); }
+@media (hover: hover) and (pointer: fine) { .nav-link:hover::after { clip-path: inset(0); } }
+
+.shot { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.75rem), calc(100% - 2.75rem) 100%, 0 100%); }
+.shot:focus-visible { outline-offset: -4px; }
+/* Кадр в шапке страницы темнеет слева, где текст */
+.photo-head { mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.45) 40%, #000 62%); }
+@media (width < 64rem) { .photo-head { mask-image: linear-gradient(#000 35%, rgb(0 0 0 / 0.25) 70%); } }
+/* Табличка с данными, как на технике: шлифованный металл и четыре заклёпки */
+.nameplate {
+  position: relative; padding: 3rem 1.5rem 2.5rem; border-radius: 0.75rem;
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px, rgb(0 0 0 / 0.025) 3px 4px, transparent 4px 7px), linear-gradient(105deg, #c9ced4, #eceef0 28%, #cfd4d9 52%, #f1f2f4 74%, #bfc5cb);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(27 30 34 / 0.25), inset 0 0 0 7px rgb(255 255 255 / 0.18), inset 0 0 0 8px rgb(27 30 34 / 0.2), 0 24px 40px -22px rgb(27 30 34 / 0.55);
+}
+@media (width >= 40rem) { .nameplate { padding: 3.25rem 3rem 3rem; } }
+.nameplate i { position: absolute; width: 0.95rem; height: 0.95rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #aab1b8 45%, #6b737c); box-shadow: 0 1px 2px rgb(0 0 0 / 0.5); }
+
+/* Карточка категории: товар чуть выступает за верхний край и приподнимается при наведении */
+.cat { transition: transform 500ms var(--ease-out-strong); }
+.cat[data-tilt] { transition-duration: 90ms; }
+.cat img { transition: transform 450ms var(--ease-out-strong); }
+.cat .go { background: var(--color-graphite); transition: background-color 180ms ease; }
+.cat:focus-visible { --edge: var(--color-graphite); --fill-x: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .cat:hover { --edge: var(--color-graphite); --fill-x: 1; }
+  .cat:hover img { transform: translateY(-8px) scale(1.04); }
+  .cat:hover .go { background: var(--color-accent); }
+}
 
 /* При прокрутке блоки поднимаются из глубины. Где браузер этого не умеет, всё просто видно. */
 @supports (animation-timeline: view()) {
@@ -91,7 +137,7 @@
 /* История при прокрутке (components/Story.tsx). Сначала простой вид: картинки с подписями друг под другом. */
 .story { background: #0d1015; color: #fff; }
 .story ol { display: grid; gap: 1rem; padding: 1rem; }
-.story-scene { position: relative; overflow: hidden; border-radius: 2.5rem; color: #fff; }
+.story-scene { position: relative; overflow: hidden; color: #fff; }
 .story-scene img { display: block; width: 100%; height: auto; }
 .story-text { position: absolute; z-index: 2; left: 1.25rem; right: 1.25rem; top: 1.5rem; }
 .story-text h3 { font-size: 2.35rem; line-height: 1.02; }
@@ -123,7 +169,7 @@
   .story-text[data-in] h3 > span > span { transform: none; }
   .story-text { top: 4.25rem; }
   .story-scene:not(:first-child)::after { display: none; }
-  .story-skip { display: block; position: absolute; z-index: 3; right: 1.25rem; top: 1rem; border: 1px solid; border-radius: 99px; padding: 0.6rem 1.2rem; font-weight: 500; background: rgb(21 24 28 / 0.6); }
+  .story-skip { display: block; position: absolute; z-index: 3; right: 1.25rem; top: 1rem; border: 1px solid rgb(255 255 255 / 0.5); padding: 0.6rem 1.2rem; font-weight: 500; background: rgb(21 24 28 / 0.6); }
   .story-bar { display: block; position: absolute; z-index: 2; right: 0.6rem; top: 30%; width: 3px; height: 36%; border-radius: 9px; overflow: hidden; background: rgb(128 134 142 / 0.4); }
   .story-bar span { display: block; height: 100%; background: var(--color-accent); transform-origin: top; transform: scaleY(0); }
   @media (max-aspect-ratio: 1/1) { .story-scene:last-child .btn-accent { position: absolute; left: 0; right: 0; top: calc(100svh - 4rem - 4.25rem - 10.75rem - env(safe-area-inset-bottom)); margin: 0; } }

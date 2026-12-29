@@ -31,26 +31,26 @@ export function Header({ lang, nav, request, phone }: Props) {
 
   return (
     <header
-      className="sticky top-0 z-40 border-b border-line bg-white"
+      className="sticky top-0 z-40 bg-graphite text-white"
       onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
     >
-      <div className="wrap flex h-16 items-center gap-4 lg:gap-5 xl:gap-8">
+      <div className="wrap flex h-16 items-center gap-4 lg:gap-6 xl:gap-9">
         <Link href={`/${lang}`} aria-label={`ENTERTRADE, ${nav.home}`} className="mr-auto py-2">
           <Logo />
         </Link>
-        <nav aria-label={nav.main} className="hidden lg:block">
-          <ul className="flex gap-5 xl:gap-7">
+        <nav aria-label={nav.main} className="hidden self-stretch lg:block">
+          <ul className="flex h-full">
             {links.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} aria-current={current(l.href)} className="block whitespace-nowrap border-b-2 border-transparent py-2 hover:border-accent aria-[current]:border-accent">
+                <Link href={l.href} aria-current={current(l.href)} className="nav-link flex h-full items-center whitespace-nowrap px-3.5 font-display text-xl font-extrabold tracking-wide xl:px-5">
                   {l.label}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
-        <a href={`tel:${phone.replace(/\s/g, "")}`} className="hidden whitespace-nowrap font-semibold hover:underline lg:block">{phone}</a>
-        <div role="group" aria-label={nav.lang} className="flex rounded-full bg-paper p-0.5 text-sm font-semibold">
+        <a href={`tel:${phone.replace(/\s/g, "")}`} className="hidden whitespace-nowrap font-display text-xl font-extrabold tracking-wide hover:text-accent xl:block">{phone}</a>
+        <div role="group" aria-label={nav.lang} className="flex text-sm font-semibold">
           {(["ru", "uz"] as const).map((l) => (
             <Link
               key={l}
@@ -60,23 +60,23 @@ export function Header({ lang, nav, request, phone }: Props) {
               lang={l === "uz" ? "uz-Latn" : "ru"}
               aria-current={l === lang ? "true" : undefined}
               aria-label={l === "ru" ? "Русский" : "Özbekça"}
-              className="grid size-10 place-items-center rounded-full hover:bg-line aria-[current]:bg-graphite aria-[current]:text-white aria-[current]:hover:bg-graphite"
+              className="grid size-11 place-items-center text-white/70 hover:text-white aria-[current]:text-white aria-[current]:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.45)] lg:size-10"
             >
               {l === "ru" ? "Ру" : "Öz"}
             </Link>
           ))}
         </div>
-        <a href="#request" className="btn-accent hidden min-h-11 whitespace-nowrap py-2 lg:inline-flex">{request}</a>
+        <a href="#request" className="btn-accent hidden self-stretch whitespace-nowrap px-6 lg:inline-flex xl:px-7">{request}</a>
         <button type="button" aria-expanded={open} aria-controls="menu" aria-label={nav.menu} onClick={() => setOpen(!open)} className="-mr-2 grid size-11 place-items-center lg:hidden">
           <svg viewBox="0 0 24 24" className="size-7" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
             <path d={open ? "M5 5l14 14M19 5L5 19" : "M3 6h18M3 12h18M3 18h18"} />
           </svg>
         </button>
       </div>
-      <nav id="menu" aria-label={nav.menu} hidden={!open} className="border-t border-line lg:hidden">
+      <nav id="menu" aria-label={nav.menu} hidden={!open} className="border-t border-white/20 lg:hidden">
         <ul className="wrap py-2">
           {links.map((l) => (
-            <li key={l.href} className="border-b border-line last:border-0">
+            <li key={l.href} className="border-b border-white/20 last:border-0">
               <Link href={l.href} aria-current={current(l.href)} onClick={() => setOpen(false)} className="block py-4 font-display text-3xl font-extrabold">{l.label}</Link>
             </li>
           ))}

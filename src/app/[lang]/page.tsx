@@ -1,13 +1,23 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { contacts } from "@content/contacts.ts";
 import { tel } from "@/components/ContactLines";
+import { Calculator } from "@/components/Calculator";
 import { CategoryIndex } from "@/components/CategoryIndex";
 import { Render } from "@/components/Render";
 import { QuickList } from "@/components/QuickList";
 import { Story } from "@/components/Story";
-import { Hero3D } from "@/components/Hero3D";
+import { HeroVideo } from "@/components/HeroVideo";
 import { pageLang, pageMeta } from "@/lib/seo.ts";
+
+// Значки к трём преимуществам: договор, перечисление, доставка
+const O = "var(--color-accent)";
+const whyIcons = [
+  <><path d="M10 5h20l8 8v30H10z" /><path d="M30 5v8h8M16 20h16M16 27h16" /><path stroke={O} d="M16 36c3-5 5-5 5-1s3 2 4-1 3 2 7 1" /></>,
+  <><path d="M5 19L24 7l19 12zM5 41h38M11 19v16M20 19v16M28 19v16M37 19v16M8 35h32" /><path stroke={O} d="M20 14.5h8" /></>,
+  <><path d="M4 12h25v23H4zM29 19h8l7 8v8H29" /><path fill="#fff" stroke={O} d="M12 31a5 5 0 1 0 .01 0zM36 31a5 5 0 1 0 .01 0z" /></>,
+];
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -21,8 +31,8 @@ export default async function Home(props: Props) {
   const h = t.home;
   return (
     <>
-      <section className="stage relative overflow-hidden rounded-b-[2.5rem] text-white lg:rounded-b-[5rem]">
-        <Hero3D />
+      <section className="bevel-b relative bg-[#0d0e10] overflow-hidden text-white">
+        <HeroVideo />
         <div className="wrap pointer-events-none relative pb-12 lg:flex lg:min-h-[44rem] lg:items-center lg:pb-40 lg:pt-14">
           <div className="*:pointer-events-auto lg:w-[46%]">
             <h1 className="text-[2.35rem] leading-none sm:text-6xl xl:text-7xl">{h.title}</h1>
@@ -31,8 +41,8 @@ export default async function Home(props: Props) {
               <span aria-hidden="true" className="flex flex-wrap gap-x-[0.28em]">
                 <span>{h.wordsPrefix}</span>
                 <span className="grid whitespace-nowrap">
-                  {h.words.map((w, i) => <span key={w} className="word" style={{ animationDelay: `${450 + i * 360}ms` }}>{w}</span>)}
-                  <span className="word-last" style={{ animationDelay: `${450 + h.words.length * 360}ms` }}>{h.wordsFinal}</span>
+                  {h.words.map((w, i) => <span key={w} className="word" style={{ animationDelay: `${3000 + i * 360}ms` }}>{w}</span>)}
+                  <span className="word-last">{h.wordsFinal}</span>
                 </span>
               </span>
             </p>
@@ -55,14 +65,21 @@ export default async function Home(props: Props) {
         <CategoryIndex lang={lang} heading="h3" />
       </section>
 
-      <section aria-labelledby="steps" className="stage mx-2 overflow-hidden rounded-[2.5rem] text-white sm:mx-4 lg:rounded-[5rem]">
+      <section aria-labelledby="calc" className="wrap pb-16 lg:pb-24">
+        <h2 id="calc" className="h-section">{h.calc.title}</h2>
+        <p className="mb-8 mt-4 max-w-2xl text-lg text-steel">{h.calc.text}</p>
+        <Calculator lang={lang} t={h.calc} />
+      </section>
+
+      <section aria-labelledby="steps" className="stage bevel-x overflow-hidden text-white">
         <div className="wrap py-16 lg:py-24">
           <h2 id="steps" className="h-section">{h.stepsTitle}</h2>
-          <ol className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:mt-10 lg:grid-cols-4">
+          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
             {h.steps.map((s, i) => (
-              <li key={s.title} className="rise grid grid-cols-[8rem_1fr] items-center gap-5 sm:block">
-                <Render name={`step-${i + 1}`} className="w-full sm:mx-auto sm:w-64" />
-                <div className="sm:mt-4">
+              <li key={s.title} className="rise plate grid grid-cols-[6.5rem_1fr] items-center gap-4 p-4 [--edge:#4a5058] [--fill:#23272c] sm:block sm:p-6">
+                <Render name={`step-${i + 1}`} className="w-full sm:mx-auto sm:w-56" />
+                <div>
+                  <span aria-hidden="true" className="scale mb-4 mt-2 hidden text-white/45 sm:block" style={{ "--fill-x": (i + 1) / 4 } as CSSProperties} />
                   <h3 className="text-2xl leading-tight lg:text-3xl"><span className="text-accent">{i + 1}.</span> {s.title}</h3>
                   <p className="mt-2 text-lg text-white/80">{s.text}</p>
                 </div>
@@ -80,9 +97,10 @@ export default async function Home(props: Props) {
           </div>
           <Render name="one" className="rise mx-auto -my-10 w-full max-w-xl" />
         </div>
-        <ul className="mt-12 grid gap-8 lg:mt-16 lg:grid-cols-3">
-          {h.why.map((w) => (
-            <li key={w.title}>
+        <ul className="mt-12 grid gap-4 lg:mt-16 lg:grid-cols-3">
+          {h.why.map((w, i) => (
+            <li key={w.title} className="plate p-6 sm:p-8">
+              <svg viewBox="0 0 48 48" className="mb-6 size-14" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">{whyIcons[i]}</svg>
               <h3 className="text-3xl leading-tight">{w.title}</h3>
               <p className="mt-2 text-lg text-steel">{w.text}</p>
             </li>
@@ -92,12 +110,12 @@ export default async function Home(props: Props) {
 
       <section aria-labelledby="faq" className="wrap grid gap-8 pb-20 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:pb-28">
         <h2 id="faq" className="h-section">{h.faqTitle}</h2>
-        <div className="space-y-3">
+        <div className="border-t-2 border-graphite">
           {h.faq.map((f) => (
-            <details key={f.q} className="group rounded-[1.75rem] bg-paper px-6 sm:px-8">
+            <details key={f.q} className="group border-b border-line">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-xl font-semibold [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent transition-transform group-open:rotate-45"><svg viewBox="0 0 16 16" className="size-4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12" /></svg></span>
+                <span className="grid size-10 shrink-0 place-items-center bg-paper transition-[transform,background-color] group-open:rotate-45 group-open:bg-accent group-hover:bg-accent"><svg viewBox="0 0 16 16" className="size-4" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M8 2v12M2 8h12" /></svg></span>
               </summary>
               <p className="max-w-2xl pb-6 text-lg text-steel">{f.a}</p>
             </details>

@@ -21,7 +21,7 @@ export default function NotFound() {
                 <p className="mt-4 text-lg text-steel">{notFound.text}</p>
                 <p className="mt-6 flex flex-wrap gap-4">
                   <a href={`/${lang}/catalog`} className="btn-accent">{nav.catalog}</a>
-                  <a href={`/${lang}`} className="btn-line">{nav.home}</a>
+                  <a href={`/${lang}`} className="btn-dark">{nav.home}</a>
                 </p>
               </section>
             );

@@ -9,7 +9,7 @@ export const WHEEL = 0.46;
 export const DECK = 1.06;
 const CAB = 2.42, FRONT = 2.18, SILL = 0.62, ROOF = 2.98;
 
-const T = {
+export const T = {
   deck: once(() => mat("#ffffff", 0.8, 0, { map: wood("#a8814f", 6) })),
   board: once(() => paint("#f25500", { roughness: 0.5, clearcoat: 0.6, clearcoatRoughness: 0.2 })),
   tyre: once(() => mat("#1b1c1e", 0.9, 0, (() => { const t = tread(); t.repeat.set(9, 1); return { bumpMap: t, bumpScale: 4 }; })())),
@@ -58,7 +58,7 @@ function panel(q0: number, q1: number, front: boolean, material: THREE.Material)
   return m;
 }
 
-const N = typeof innerWidth === "number" && innerWidth < 768 ? 512 : 1024, px = (v: number) => (v / 2.4) * N;
+const N = (globalThis as { CAB_PX?: number }).CAB_PX ?? 1024, px = (v: number) => (v / 2.4) * N;
 type Pt = [number, number];
 /** Скруглённый многоугольник в метрах: x вправо, y от земли */
 function shape(c: CanvasRenderingContext2D, pts: Pt[], r: number) {
