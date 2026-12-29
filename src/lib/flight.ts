@@ -7,7 +7,7 @@ const FPS = 30;
 export function createFlight(first: HTMLVideoElement, { src, frames, version }: FlightSet, onReady: () => void) {
   const stop = new AbortController(), urls: string[] = [], type = videoType(first);
   const sharp = first.cloneNode() as HTMLVideoElement;
-  let now: HTMLVideoElement | undefined, want = 0, shown = -1, dead = false;
+  let now: HTMLVideoElement | undefined, want = 0, shown = -1, moved = 0, dead = false;
 
   /** Новая перемотка только после окончания прошлой: иначе они встают в очередь и картинка отстаёт */
   const seek = () => {
@@ -25,7 +25,9 @@ export function createFlight(first: HTMLVideoElement, { src, frames, version }: 
         if (!r.ok) throw 0;
         const url = URL.createObjectURL(await r.blob());
         urls.push(url);
-        if (dead) return URL.revokeObjectURL(url);
+        // Подмена посреди прокрутки даёт рывок, поэтому ждём остановки
+        while (now && !dead && performance.now() - moved < 350) await new Promise((r) => setTimeout(r, 120));
+        if (dead) return;
         const loaded = event(el, "loadeddata");
         el.muted = true;
         el.preload = "auto";
@@ -61,7 +63,7 @@ export function createFlight(first: HTMLVideoElement, { src, frames, version }: 
 
   return {
     /** p: доля полёта 0..1 */
-    show(p: number) { want = Math.round(p * (frames - 1)); seek(); },
+    show(p: number) { want = Math.round(p * (frames - 1)); moved = performance.now(); seek(); },
     dispose() {
       dead = true; stop.abort(); sharp.remove(); first.style.visibility = "";
       for (const el of [first, sharp]) { el.removeAttribute("src"); el.load(); }
