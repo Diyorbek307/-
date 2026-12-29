@@ -8,33 +8,41 @@ type Props = { t: Dictionary["home"]["story"]; request: string };
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
-/** История при прокрутке: полёт камеры из готовых кадров. Без JavaScript, при отключённой анимации и экономии трафика это обычные картинки с подписями. */
+/** История при прокрутке: полёт камеры, ролик перематывается прокруткой. Без JavaScript, при отключённой анимации и экономии трафика это обычные картинки с подписями. */
 export function Story({ t, request }: Props) {
-  const section = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), bar = useRef<HTMLSpanElement>(null);
+  const section = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), film3d = useRef<HTMLVideoElement>(null), bar = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const root = section.current!, fill = bar.current!, view = canvas.current!, box = stage.current!, scenes = [...root.querySelectorAll<HTMLElement>(".story-scene")], texts = scenes.map((s) => s.querySelector<HTMLElement>(".story-text")!);
+    const root = section.current!, fill = bar.current!, view = film3d.current!, box = stage.current!, scenes = [...root.querySelectorAll<HTMLElement>(".story-scene")], texts = scenes.map((s) => s.querySelector<HTMLElement>(".story-text")!);
     if (getComputedStyle(box).position !== "sticky") return;
     let film: ReturnType<typeof createFlight> | undefined;
+    let top = 0, run = 1; // место блока на странице: меряем при смене размера, а не в каждом кадре
+    const measure = () => { const r = root.getBoundingClientRect(); top = r.top + scrollY - parseFloat(getComputedStyle(box).top); run = r.height - box.offsetHeight; };
+    let shown = -1, scene = -1;
+    const was: string[] = [];
     let cur = -1, frame = 0, last = 0, dead = false;
     const stop = new AbortController(), tall = matchMedia("(max-aspect-ratio: 1/1)");
 
-    const goal = () => { const r = root.getBoundingClientRect(), top = parseFloat(getComputedStyle(box).top); return clamp((top - r.top) / (r.height - box.offsetHeight)); };
+    const goal = () => clamp((scrollY - top) / run);
     /** Доля прокрутки → номер сцены с дробной частью */
     const sceneAt = (p: number) => { let i = 6; while (i && p * 100 < story.starts[i]) i--; const a = story.starts[i], b = story.starts[i + 1] ?? 100; return i + (p * 100 - a) / (b - a); };
     const paint = () => {
-      if (dead) return;
+      if (dead || cur === shown) return;
+      shown = cur;
       const t = sceneAt(cur), now = Math.min(6, Math.floor(t));
       film?.show(cur);
       fill.style.transform = `scaleY(${cur})`;
       texts.forEach((el, i) => {
         const show = i ? clamp((t - i - 0.06) / 0.12) : 1, hide = i < 6 ? clamp((t - i - 0.84) / 0.1) : 0, k = show * (1 - hide);
+        const y = (1 - show) * 28 - hide * 18, key = `${k}:${y}`;
+        if (was[i] === key) return; // подпись не изменилась
+        was[i] = key;
         el.style.opacity = String(k);
         el.style.visibility = k > 0 ? "visible" : "hidden";
-        el.style.transform = `translateY(${(1 - show) * 28 - hide * 18}px)`;
+        el.style.transform = `translateY(${y}px)`;
         el.toggleAttribute("data-in", k > 0.05);
-        scenes[i].toggleAttribute("data-on", i === now);
       });
+      if (now !== scene) { scene = now; scenes.forEach((s, i) => s.toggleAttribute("data-on", i === now)); }
     };
     const tick = (time: number) => {
       frame = 0;
@@ -49,19 +57,22 @@ export function Story({ t, request }: Props) {
 
     const load = () => {
       if (film || dead || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
-      film = createFlight(view, { ...(tall.matches ? story.phone : story.desktop), version: story.version }, () => { paint(); root.dataset.live = ""; });
+      film = createFlight(view, tall.matches ? story.phone : story.desktop, () => { root.dataset.live = ""; });
+      film.show(cur);
     };
     /** Телефон повернули: другой набор кадров */
     const turn = () => { if (!film) return; film.dispose(); film = undefined; delete root.dataset.live; load(); };
 
+    measure();
     cur = goal();
     paint();
     const on = (el: EventTarget, type: string, fn: () => void) => el.addEventListener(type, fn, { signal: stop.signal, passive: true });
-    on(window, "scroll", () => { load(); if (root.getBoundingClientRect().top < innerHeight || cur > 0) wake(); });
+    on(window, "scroll", () => { load(); if (goal() !== cur) wake(); });
     tall.addEventListener("change", turn, { signal: stop.signal });
-    const timer = setTimeout(load, 7500); // после анимации первого экрана
-    const sized = new ResizeObserver(() => { film?.resize(); cur = goal(); paint(); });
+    const timer = setTimeout(load, 3500); // ролик первого экрана к этому времени уже скачан
+    const sized = new ResizeObserver(() => { measure(); cur = goal(); paint(); });
     sized.observe(box);
+    sized.observe(document.body); // блоки выше могли стать выше или ниже
     if (scrollY > 100) load();
     return () => { dead = true; stop.abort(); clearTimeout(timer); cancelAnimationFrame(frame); sized.disconnect(); film?.dispose(); };
   }, []);
@@ -91,7 +102,7 @@ export function Story({ t, request }: Props) {
               );
             })}
           </ol>
-          <canvas ref={canvas} aria-hidden="true" className="story-canvas" />
+          <video ref={film3d} muted playsInline preload="none" tabIndex={-1} aria-hidden="true" className="story-film" />
           <a href="#story-end" className="story-skip">{t.skip}</a>
           <span aria-hidden="true" className="story-bar"><span ref={bar} /></span>
         </div>

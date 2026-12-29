@@ -76,16 +76,19 @@
    Пока видео не пошло, видна последняя фраза. */
 .stage { background: radial-gradient(60rem 34rem at 78% 58%, #4a2a18 0%, #2a2320 38%, transparent 72%), var(--color-graphite); }
 /* Ролик. На телефоне над текстом, на компьютере во весь экран с затемнением под текстом */
-.hero-film { position: relative; aspect-ratio: 3 / 2; mask-image: linear-gradient(#000 72%, transparent); }
+.hero-film { --night: #0d0e10; --dim: linear-gradient(90deg, rgb(13 14 16 / 0.92), rgb(13 14 16 / 0.72) 34%, transparent 58%); position: relative; aspect-ratio: 3 / 2; }
+/* Края растворяются в фоне градиентом: маска поверх видео тормозит на слабых компьютерах */
+.hero-film::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 72%, var(--night)); }
 .hero-film img, .hero-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 62%; }
 @media (width >= 64rem) {
-  .hero-film { position: absolute; inset: auto 0 0; aspect-ratio: 2 / 1; mask-image: linear-gradient(transparent, #000 30%, #000 84%, transparent); }
-  .hero-film::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(13 14 16 / 0.92), rgb(13 14 16 / 0.72) 34%, transparent 58%); }
+  .hero-film { position: absolute; inset: auto 0 0; aspect-ratio: 2 / 1; }
+  .hero-film::after { background: linear-gradient(var(--night), transparent 30%, transparent 84%, var(--night)), var(--dim); }
 }
-@media (width >= 80rem) { .hero-film { inset: 0; aspect-ratio: auto; mask-image: linear-gradient(#000 86%, transparent); } }
+@media (width >= 80rem) { .hero-film { inset: 0; aspect-ratio: auto; }
+  .hero-film::after { background: linear-gradient(transparent 86%, var(--night)), var(--dim); } }
 
 /* Накладная под грузовиком: бланк с дырочками по краю и оранжевый отрывной корешок */
-.waybill { display: grid; color: var(--color-graphite); filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.6)); }
+.waybill { display: grid; color: var(--color-graphite); box-shadow: 0 30px 60px rgb(0 0 0 / 0.55); }
 .waybill-main { position: relative; background: #fff; padding: 1.5rem 1.25rem 1.75rem; }
 .waybill-stub { position: relative; display: flex; flex-direction: column; gap: 1.25rem; background: repeating-linear-gradient(rgb(255 255 255 / 0.13) 0 1px, transparent 1px 2.3rem, rgb(0 0 0 / 0.1) 2.3rem 2.45rem) var(--color-accent); padding: 2rem 1.25rem 1.5rem; }
 /* Линия отрыва: пунктир и два выреза */
@@ -176,7 +179,7 @@
 .story-num { margin-bottom: 0.6rem; font-weight: 500; }
 /* Затемнение под подписью: текст читается на любом кадре */
 .story-scene::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(rgb(8 10 14 / 0.82), rgb(8 10 14 / 0.5) 22%, transparent 42%); }
-.story-canvas, .story-skip, .story-bar { display: none; }
+.story-film, .story-skip, .story-bar { display: none; }
 @media (min-aspect-ratio: 1/1) {
   .story-text { left: max(2rem, calc((100% - 1280px) / 2 + 2rem)); right: auto; width: min(36%, 32rem); top: 50%; translate: 0 -50%; }
   .story-text h3 { font-size: clamp(2.2rem, 4.6vw, 4.25rem); }
@@ -192,8 +195,8 @@
   .story-scene img { position: absolute; inset: 0; height: 100%; object-fit: cover; opacity: 0; transition: opacity 400ms ease; }
   .story-scene[data-on] img { opacity: 1; }
   .story[data-live] img { visibility: hidden; }
-  .story-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
-  .story[data-live] .story-canvas { opacity: 1; transition: opacity 400ms ease; }
+  .story-film { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; opacity: 0; }
+  .story[data-live] .story-film { opacity: 1; transition: opacity 400ms ease; }
   .story-scene:not(:first-child) .story-text { opacity: 0; visibility: hidden; }
   .story-text h3 > span > span { transform: translateY(110%); transition: transform 600ms var(--ease-out-strong); }
   .story-text[data-in] h3 > span > span { transform: none; }

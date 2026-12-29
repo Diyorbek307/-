@@ -9,8 +9,8 @@ export const story = {
   smooth: 7,
   /** На каком проценте прокрутки начинается каждая из 7 сцен */
   starts: [0, 12, 28, 42, 58, 74, 88],
-  /** Готовые кадры полёта. После нового рендера (см. README) увеличьте version, иначе посетители увидят старые */
+  /** Номер картинок сцен. После нового рендера (см. README) увеличьте и его, и ?v= у роликов, иначе посетители увидят старые */
   version: 2,
-  desktop: { dir: "/3d/flight/pc", count: 240 },
-  phone: { dir: "/3d/flight/phone", count: 160 },
+  desktop: { src: "/video/flight.mp4?v=1", frames: 240 },
+  phone: { src: "/video/flight-m.mp4?v=1", frames: 160 },
 };

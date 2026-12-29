@@ -1,72 +1,44 @@
-/** Проигрывает готовые кадры полёта: любой момент по номеру кадра, вперёд и назад. */
-export type FlightSet = { dir: string; count: number; version: number };
+/** Полёт камеры: один ролик, который перематывается прокруткой вперёд и назад. */
+export type FlightSet = { src: string; frames: number };
+const FPS = 30;
 
-export function createFlight(canvas: HTMLCanvasElement, set: FlightSet, onReady: () => void) {
-  const ctx = canvas.getContext("2d", { alpha: false })!, { count } = set;
-  const files: (Blob | undefined)[] = Array(count), ready = new Map<number, ImageBitmap>(), busy = new Set<number>(), stop = new AbortController();
-  let pos = 0, way = 1, dead = false, drawn = "";
+export function createFlight(video: HTMLVideoElement, { src, frames }: FlightSet, onReady: () => void) {
+  const stop = new AbortController();
+  let url = "", want = 0, shown = -1, ready = false, dead = false;
 
-  // Сначала редкие кадры по всей длине, потом всё чаще: полёт работает сразу, а плавность нарастает
-  const order: number[] = [];
-  for (const step of [16, 8, 4, 2, 1]) for (let i = 0; i < count; i += step) if (!order.includes(i)) order.push(i);
-  if (!order.includes(count - 1)) order.unshift(count - 1);
-  const first = order.filter((i) => i % 8 === 0 || i === count - 1).length;
-  let next = 0, loaded = 0;
-  const worker = async () => {
-    while (!dead && next < count) {
-      const i = order[next++];
-      for (let attempt = 0; attempt < 3 && !files[i] && !dead; attempt++) {
-        try {
-          const r = await fetch(`${set.dir}/${String(i).padStart(3, "0")}.webp?v=${set.version}`, { signal: stop.signal });
-          if (!r.ok) throw 0;
-          files[i] = await r.blob();
-        } catch { if (!dead) await new Promise((r) => setTimeout(r, 800 * (attempt + 1))); }
-      }
-      if (dead) return;
-      loaded++;
-      if (loaded === first) { await decode(nearest(Math.round(pos), (n) => !!files[n])); if (!dead && ready.size) onReady(); }
-      fill();
+  /** Новая перемотка только после окончания прошлой: иначе они встают в очередь и картинка отстаёт */
+  const seek = () => {
+    if (!ready || dead || video.seeking || want === shown) return;
+    shown = want;
+    video.currentTime = (want + 0.5) / FPS; // середина кадра, чтобы не попасть на соседний
+  };
+  const settled = () => { if (ready && !dead) { onReady(); seek(); } };
+  video.addEventListener("seeked", settled, { signal: stop.signal });
+
+  // Ролик скачивается целиком: тогда перемотка не ждёт сеть
+  const load = async () => {
+    for (let attempt = 0; attempt < 3 && !dead; attempt++) {
+      try {
+        const r = await fetch(src, { signal: stop.signal });
+        if (!r.ok) throw 0;
+        const file = await r.blob();
+        if (dead) return;
+        video.addEventListener("loadeddata", () => {
+          // Без короткого запуска iPhone не показывает кадры при перемотке
+          video.play().then(() => video.pause(), () => {}).finally(() => { ready = true; seek(); });
+        }, { signal: stop.signal, once: true });
+        video.muted = true;
+        video.src = url = URL.createObjectURL(file);
+        video.load();
+        return;
+      } catch { if (!dead) await new Promise((r) => setTimeout(r, 1500 * (attempt + 1))); }
     }
   };
-  /** Ближайший к i кадр, для которого верно has */
-  const nearest = (i: number, has: (n: number) => boolean) => { for (let d = 0; d < count; d++) { if (i - d >= 0 && has(i - d)) return i - d; if (i + d < count && has(i + d)) return i + d; } return -1; };
-  const decode = async (i: number) => {
-    if (i < 0 || ready.has(i) || busy.has(i) || !files[i]) return;
-    busy.add(i);
-    try { const b = await createImageBitmap(files[i]!); if (dead) b.close(); else { ready.set(i, b); draw(); } } catch { files[i] = undefined; } finally { busy.delete(i); }
-  };
-  /** Распаковываем только кадры рядом с текущим и редкие опорные, остальные освобождаем: иначе не хватит памяти телефона */
-  const fill = () => {
-    const at = Math.round(pos), a = at - (way > 0 ? 3 : 8), b = at + (way > 0 ? 8 : 3);
-    for (const [i, bmp] of ready) if ((i < a - 3 || i > b + 3) && i % 24) { ready.delete(i); bmp.close(); }
-    for (let d = 0; d <= 8 && busy.size < 5; d++) for (const i of [at + d * way, at - d * way]) if (i >= a && i <= b) decode(i);
-    if (busy.size < 2) for (let i = 0; i < count; i += 24) if (!ready.has(i) && files[i]) { decode(i); break; }
-  };
-  const put = (b: ImageBitmap) => {
-    const k = Math.max(canvas.width / b.width, canvas.height / b.height), w = b.width * k, h = b.height * k;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(b, (canvas.width - w) / 2, (canvas.height - h) * 0.6, w, h);
-  };
-  const draw = () => {
-    if (dead) return;
-    // Всегда один целый кадр: если смешивать соседние, предметы двоятся
-    const i = nearest(Math.round(pos), (n) => ready.has(n));
-    if (i < 0) return;
-    const key = `${i}:${canvas.width}x${canvas.height}`;
-    if (key === drawn) return;
-    drawn = key;
-    put(ready.get(i)!);
-  };
-  const resize = () => {
-    const r = canvas.getBoundingClientRect(), k = Math.min(devicePixelRatio, 2, 1920 / Math.max(r.width, 1)), w = Math.round(r.width * k), h = Math.round(r.height * k);
-    if (w && h && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; draw(); }
-  };
-  resize();
-  for (let i = 0; i < 6; i++) worker();
+  load();
+
   return {
-    resize,
     /** p: доля полёта 0..1 */
-    show(p: number) { const to = p * (count - 1); if (to !== pos) way = to > pos ? 1 : -1; pos = to; fill(); draw(); },
-    dispose() { dead = true; stop.abort(); for (const b of ready.values()) b.close(); ready.clear(); files.length = 0; },
+    show(p: number) { want = Math.round(p * (frames - 1)); seek(); },
+    dispose() { dead = true; stop.abort(); video.removeAttribute("src"); video.load(); if (url) URL.revokeObjectURL(url); },
   };
 }

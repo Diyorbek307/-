@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-const at = (name: string) => `/video/${name}?v=1`;
+const at = (name: string) => `/video/${name}?v=2`;
 
 /** Первый экран: ролик с грузовиком (tools/truck.py). До запуска виден первый кадр. Если видео не идёт или движение отключено в системе, виден последний: грузовик уже загружен. */
 export function HeroVideo() {
