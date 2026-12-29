@@ -17,10 +17,10 @@ export const categories: Category[] = [
       uz: "Yuk kötaruvçi va oraliq devorlar uçun mollar hamda ğişt teriş uçun barça kerakli mahsulotlar.",
     },
     items: [
-      { name: { ru: "Газоблок", uz: "Gazoblok" }, unit: "m3", hint: { ru: "Укажите размер блока, плотность и объём.", uz: "Blok ölçami, ziçligi va hajmini körsating." } },
-      { name: { ru: "Кирпич", uz: "Ğişt" }, unit: "pcs", hint: { ru: "Укажите вид, марку и количество.", uz: "Turi, markasi va sonini körsating." } },
-      { name: { ru: "Клей для блоков", uz: "Blok uçun yelim" }, unit: "bag", hint: { ru: "Укажите тип блока и число мешков или площадь кладки.", uz: "Blok turini va qoplar soni yoki devor maydonini körsating." } },
-      { name: { ru: "Кладочные смеси", uz: "Ğişt teriş qorişmalari" }, unit: "bag", hint: { ru: "Укажите марку смеси и объём.", uz: "Qorişma markasi va hajmini körsating." } },
+      { name: { ru: "Газоблок", uz: "Gazoblok" }, unit: "m3", hint: { ru: "Размер блока, плотность и объём.", uz: "Blok ölçami, ziçligi va hajmi." } },
+      { name: { ru: "Кирпич", uz: "Ğişt" }, unit: "pcs", hint: { ru: "Вид, марка и количество.", uz: "Turi, markasi va soni." } },
+      { name: { ru: "Клей для блоков", uz: "Blok uçun yelim" }, unit: "bag", hint: { ru: "Тип блока и число мешков или площадь кладки.", uz: "Blok turi va qoplar soni yoki devor maydoni." } },
+      { name: { ru: "Кладочные смеси", uz: "Ğişt teriş qorişmalari" }, unit: "bag", hint: { ru: "Марка смеси и объём.", uz: "Qorişma markasi va hajmi." } },
     ],
   },
   {
@@ -45,9 +45,9 @@ export const categories: Category[] = [
       uz: "Tom, fasad, pol va poydevor uçun issiqlik izolyatsiyasi va namlikdan himoya.",
     },
     items: [
-      { name: { ru: "Минеральная вата", uz: "Mineral paxta" }, unit: "m2", hint: { ru: "Укажите толщину, плотность и площадь.", uz: "Qalinligi, ziçligi va maydonini körsating." } },
+      { name: { ru: "Минеральная вата", uz: "Mineral paxta" }, unit: "m2", hint: { ru: "Толщина, плотность и площадь.", uz: "Qalinligi, ziçligi va maydoni." } },
       { name: { ru: "Базальтовый утеплитель", uz: "Bazalt paxta" }, unit: "m2", hint: { ru: "Для фасада, кровли или пола, толщина и площадь.", uz: "Fasad, tom yoki pol uçun, qalinligi va maydoni." } },
-      { name: { ru: "XPS", uz: "XPS" }, unit: "m2", hint: { ru: "Укажите толщину плиты и площадь.", uz: "Plita qalinligi va maydonini körsating." } },
+      { name: { ru: "XPS", uz: "XPS" }, unit: "m2", hint: { ru: "Толщина плиты и площадь.", uz: "Plita qalinligi va maydoni." } },
       { name: { ru: "Мембраны", uz: "Membranalar" }, unit: "roll", hint: { ru: "Назначение мембраны и площадь или число рулонов.", uz: "Membrana vazifasi va maydoni yoki öramlar soni." } },
     ],
   },
@@ -119,3 +119,7 @@ export const categories: Category[] = [
     ],
   },
 ];
+
+/** Перечисление товаров категории: первое слово с большой буквы, остальные с маленькой, сокращения (XPS, МФУ) не меняются */
+export const listItems = (c: Category, lang: "ru" | "uz") =>
+  c.items.map(({ name }, i) => (i && !/^\p{Lu}{2}/u.test(name[lang]) ? name[lang][0].toLowerCase() + name[lang].slice(1) : name[lang])).join(", ");

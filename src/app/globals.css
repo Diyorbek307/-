@@ -77,12 +77,42 @@
 .stage { background: radial-gradient(60rem 34rem at 78% 58%, #4a2a18 0%, #2a2320 38%, transparent 72%), var(--color-graphite); }
 /* Ролик. На телефоне над текстом, на компьютере во весь экран с затемнением под текстом */
 .hero-film { position: relative; aspect-ratio: 3 / 2; mask-image: linear-gradient(#000 72%, transparent); }
-.hero-film img, .hero-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
+.hero-film img, .hero-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 62%; }
 @media (width >= 64rem) {
-  .hero-film { position: absolute; inset: auto 0 0; aspect-ratio: 2 / 1; mask-image: linear-gradient(transparent, #000 30%); }
+  .hero-film { position: absolute; inset: auto 0 0; aspect-ratio: 2 / 1; mask-image: linear-gradient(transparent, #000 30%, #000 84%, transparent); }
   .hero-film::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(13 14 16 / 0.92), rgb(13 14 16 / 0.72) 34%, transparent 58%); }
 }
-@media (width >= 80rem) { .hero-film { inset: 0; aspect-ratio: auto; mask-image: none; } }
+@media (width >= 80rem) { .hero-film { inset: 0; aspect-ratio: auto; mask-image: linear-gradient(#000 86%, transparent); } }
+
+/* Накладная под грузовиком: бланк с дырочками по краю и оранжевый отрывной корешок */
+.waybill { display: grid; color: var(--color-graphite); filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.6)); }
+.waybill-main { position: relative; background: #fff; padding: 1.5rem 1.25rem 1.75rem; }
+.waybill-stub { position: relative; display: flex; flex-direction: column; gap: 1.25rem; background: repeating-linear-gradient(rgb(255 255 255 / 0.13) 0 1px, transparent 1px 2.3rem, rgb(0 0 0 / 0.1) 2.3rem 2.45rem) var(--color-accent); padding: 2rem 1.25rem 1.5rem; }
+/* Линия отрыва: пунктир и два выреза */
+.waybill-stub::before { content: ""; position: absolute; inset: -1px 0.9rem auto; border-top: 2px dashed rgb(27 30 34 / 0.55); }
+.waybill-stub::after { content: ""; position: absolute; inset: -0.75rem -0.75rem auto; height: 1.5rem; background: radial-gradient(circle at 0.75rem 50%, #0d0e10 0.72rem, transparent 0.76rem), radial-gradient(circle at calc(100% - 0.75rem) 50%, #0d0e10 0.72rem, transparent 0.76rem); pointer-events: none; }
+@media (width >= 40rem) {
+  .waybill-main { padding: 2.25rem 2.25rem 2rem 5rem; }
+  .waybill-main::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3rem; border-right: 1px dashed var(--color-field); background: radial-gradient(circle, #0d0e10 0.42rem, transparent 0.47rem) 50% 0 / 3rem 2rem repeat-y; }
+}
+@media (width >= 64rem) {
+  .waybill { grid-template-columns: 1fr 19rem; }
+  .waybill-stub { padding: 2.25rem 2rem; }
+  .waybill-stub::before { inset: 0.9rem auto 0.9rem -1px; border-top: 0; border-left: 2px dashed rgb(27 30 34 / 0.55); }
+  .waybill-stub::after { inset: -0.75rem auto -0.75rem -0.75rem; width: 1.5rem; height: auto; background: radial-gradient(circle at 50% 0.75rem, #0d0e10 0.72rem, transparent 0.76rem), radial-gradient(circle at 50% calc(100% - 0.75rem), #0d0e10 0.72rem, transparent 0.76rem); }
+}
+/* Строки бланка: линейка вместо рамок */
+.waybill .field { border-width: 0 0 1px; border-radius: 0; background-color: transparent; padding-inline: 0.5rem; }
+.waybill .field:hover { background-color: var(--color-paper); }
+.good { position: relative; display: block; width: 100%; padding: 0.25rem 0.25rem 0.6rem; text-align: center; font-weight: 600; line-height: 1.15; border-bottom: 3px solid transparent; transition: border-color 150ms ease, background-color 150ms ease; touch-action: manipulation; }
+.good img { width: 100%; max-width: 7.5rem; margin-inline: auto; transition: transform 200ms var(--ease-out-strong); }
+.good:active img { transform: scale(0.94); }
+.good > span { position: absolute; right: 0.25rem; top: 0.25rem; display: grid; place-items: center; width: 1.3rem; height: 1.3rem; background: var(--color-paper); }
+.good > span::after { content: ""; width: 0.75rem; height: 0.75rem; background: currentColor; mask: var(--icon-plus) center / contain no-repeat; }
+.good[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-paper); }
+.good[aria-pressed="true"] > span { background: var(--color-accent); }
+.good[aria-pressed="true"] > span::after { mask-image: var(--icon-check); }
+@media (hover: hover) and (pointer: fine) { .good:hover img { transform: translateY(-4px); } }
 .word, .word-last { grid-area: 1 / 1; }
 .word { opacity: 0; }
 [data-play] .word { animation: word-pass 360ms linear; }

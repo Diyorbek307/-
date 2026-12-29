@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { categories } from "@content/categories.ts";
 import { contacts } from "@content/contacts.ts";
 import { tel } from "@/components/ContactLines";
 import { Calculator } from "@/components/Calculator";
@@ -10,14 +11,6 @@ import { QuickList } from "@/components/QuickList";
 import { Story } from "@/components/Story";
 import { HeroVideo } from "@/components/HeroVideo";
 import { pageLang, pageMeta } from "@/lib/seo.ts";
-
-// Значки к трём преимуществам: договор, перечисление, доставка
-const O = "var(--color-accent)";
-const whyIcons = [
-  <><path d="M10 5h20l8 8v30H10z" /><path d="M30 5v8h8M16 20h16M16 27h16" /><path stroke={O} d="M16 36c3-5 5-5 5-1s3 2 4-1 3 2 7 1" /></>,
-  <><path d="M5 19L24 7l19 12zM5 41h38M11 19v16M20 19v16M28 19v16M37 19v16M8 35h32" /><path stroke={O} d="M20 14.5h8" /></>,
-  <><path d="M4 12h25v23H4zM29 19h8l7 8v8H29" /><path fill="#fff" stroke={O} d="M12 31a5 5 0 1 0 .01 0zM36 31a5 5 0 1 0 .01 0z" /></>,
-];
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -29,11 +22,20 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function Home(props: Props) {
   const { lang, t } = await pageLang(props);
   const h = t.home;
+  const { sheetTitle, sheetText, sheetCount, sheetFile, sheetNext } = h;
+  const sheet = { sheetTitle, sheetText, sheetCount, sheetFile, sheetNext };
+  const { item, itemPlaceholder, qty, unit, addItem, removeItem } = t.request;
+  // Товар с картинки категории. Обычно он в категории первый, у «Отделки» это краска
+  const goods = categories.map((c) => {
+    const good = c.items.find((i) => i.name.ru === "Краска") ?? c.items[0];
+    return { slug: c.slug, name: good.name[lang], unit: good.unit };
+  });
+  const labels = { item, itemPlaceholder, qty, unit, addItem, removeItem };
   return (
     <>
-      <section className="bevel-b relative bg-[#0d0e10] overflow-hidden text-white">
+      <section className="relative overflow-hidden bg-[#0d0e10] text-white">
         <HeroVideo />
-        <div className="wrap pointer-events-none relative pb-12 lg:flex lg:min-h-[44rem] lg:items-center lg:pb-40 lg:pt-14">
+        <div className="wrap pointer-events-none relative pb-12 lg:flex lg:min-h-[43rem] lg:items-center lg:pb-20 lg:pt-12">
           <div className="*:pointer-events-auto lg:w-[46%]">
             <h1 className="text-[2.35rem] leading-none sm:text-6xl xl:text-7xl">{h.title}</h1>
             <p className="mt-4 font-display text-[2.1rem] font-extrabold leading-tight text-accent sm:text-5xl lg:mt-6">
@@ -54,8 +56,8 @@ export default async function Home(props: Props) {
           </div>
         </div>
       </section>
-      <div className="wrap relative pt-8 lg:-mt-24 lg:pt-0"><QuickList lang={lang} /></div>
-      <div className="pt-16 lg:pt-24"><Story t={h.story} request={t.cta.request} /></div>
+      <div className="bg-gradient-to-b from-[#0d0e10] to-[#0d1015] pb-14 lg:pb-24"><div className="wrap"><QuickList lang={lang} t={sheet} labels={labels} goods={goods} /></div></div>
+      <div><Story t={h.story} request={t.cta.request} /></div>
 
       <section aria-labelledby="cats" className="wrap py-16 lg:py-24">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 lg:mb-12">
@@ -95,12 +97,13 @@ export default async function Home(props: Props) {
             <h2 id="why" className="h-section">{h.whyTitle}</h2>
             <p className="mt-5 max-w-lg text-lg text-steel">{h.whyText}</p>
           </div>
-          <Render name="one" className="rise mx-auto -my-10 w-full max-w-xl" />
+          <Render name="one" className="rise mx-auto w-full max-w-2xl lg:-my-16" />
         </div>
         <ul className="mt-12 grid gap-4 lg:mt-16 lg:grid-cols-3">
           {h.why.map((w, i) => (
-            <li key={w.title} className="plate p-6 sm:p-8">
-              <svg viewBox="0 0 48 48" className="mb-6 size-14" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">{whyIcons[i]}</svg>
+            <li key={w.title} className="rise plate p-6 [--cut:2.5rem] sm:p-8">
+              <Render name={`why-${i + 1}`} className="mx-auto w-full max-w-72" />
+              <span aria-hidden="true" className="scale mb-5 mt-3 block text-field" style={{ "--fill-x": 1 / 3 } as CSSProperties} />
               <h3 className="text-3xl leading-tight">{w.title}</h3>
               <p className="mt-2 text-lg text-steel">{w.text}</p>
             </li>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { categories } from "@content/categories.ts";
+import { categories, listItems } from "@content/categories.ts";
 import { CategoryIndex } from "@/components/CategoryIndex";
 import { PageHead } from "@/components/PageHead";
 import { PriceButton } from "@/components/PriceButton";
@@ -18,7 +18,7 @@ const find = async ({ params }: Props) => {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { lang, t } = await pageLang(props);
   const c = await find(props);
-  const values = { name: c.name[lang], items: c.items.map((i) => i.name[lang]).join(", ") };
+  const values = { name: c.name[lang], items: listItems(c, lang) };
   return pageMeta(lang, `/catalog/${c.slug}`, fill(t.catalog.categorySeo, values), fill(t.catalog.categorySeoDescription, values));
 }
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { categories } from "@content/categories.ts";
+import { categories, listItems } from "@content/categories.ts";
 import { contacts, isFilled } from "@content/contacts.ts";
 import { contactValue, tel } from "@/components/ContactLines";
 import { PageHead } from "@/components/PageHead";
@@ -83,7 +83,7 @@ export default async function About(props: Props) {
             <li key={c.slug} className="border-b border-line">
               <Link href={`/${lang}/catalog/${c.slug}`} className="group block py-5">
                 <span className="flex items-baseline justify-between gap-4 font-display text-2xl font-extrabold leading-tight group-hover:underline group-hover:decoration-accent group-hover:underline-offset-4">{c.name[lang]}<span aria-hidden="true" className="text-accent">→</span></span>
-                <span className="mt-1.5 block text-steel">{c.items.map((x) => x.name[lang]).join(", ")}</span>
+                <span className="mt-1.5 block text-steel">{listItems(c, lang)}</span>
               </Link>
             </li>
           ))}

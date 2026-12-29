@@ -3,7 +3,7 @@ import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { estimate } from "../src/lib/calc.ts";
+import { estimate, multiply } from "../src/lib/calc.ts";
 import { contentMatches, safeFileName } from "../src/lib/fileCheck.ts";
 import { allow } from "../src/lib/rateLimit.ts";
 import { dateKey, nextNumber } from "../src/lib/storage.ts";
@@ -90,4 +90,9 @@ test("мини-расчёт", () => {
   assert.equal(estimate(4, 0, "10", "3", "").amount, 11);
   assert.equal(estimate(0, 200, "", "3", "").amount, 0);
   assert.equal(estimate(0, 200, "2", "2", "9").amount, 0);
+  assert.equal(estimate(5, 10, "10", "3", "").amount, 9); // штукатурка: 30 м² × 8,5 кг + 5 % = 267,75 кг
+  assert.equal(multiply("40", "12", "10", "m"), 528);
+  assert.equal(multiply("1", "25", "", "pcs"), 25);
+  assert.equal(multiply("0,25", "3", "", "t"), 0.8);
+  assert.equal(multiply("", "3", "5", "pcs"), 0);
 });

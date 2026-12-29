@@ -9,8 +9,8 @@ await Promise.all(readdirSync(from).filter((f) => f.endsWith(".png")).map(async 
   const s = Math.round(Math.max(x1 - x0, y1 - y0) * 1.1), left = Math.round((x0 + x1 - s) / 2), top = Math.round((y0 + y1 - s) / 2), out = Buffer.alloc(s * s * 4);
   for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
     const X = x + left, Y = y + top; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
-    const i = (Y * w + X) * 4, o = (y * s + x) * 4, edge = Math.min(1, Math.min(x, y, s - 1 - x, s - 1 - y) / (s * 0.12)); // тень плавно исчезает к краю
-    data.copy(out, o, i, i + 3); const a = data[i + 3]; out[o + 3] = a > 200 ? a : a * edge * edge * (3 - 2 * edge);
+    const i = (Y * w + X) * 4, o = (y * s + x) * 4, edge = Math.min(1, Math.min(x, y, s - 1 - x, s - 1 - y) / (s * 0.24)); // тень плавно исчезает к краю
+    data.copy(out, o, i, i + 3); const a = data[i + 3]; out[o + 3] = a > 200 ? a : 0.85 * a * edge * edge * (3 - 2 * edge);
   }
   const r = await sharp(out, { raw: { width: s, height: s, channels: 4 } }).resize(OUT, OUT).webp({ quality: 84, alphaQuality: 80 }).toFile(`public/3d/${f.replace("truck", "step-4").replace("png", "webp")}`);
   console.log(f, Math.round(r.size / 1024) + " КБ");

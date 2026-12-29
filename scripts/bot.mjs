@@ -28,10 +28,10 @@ if (!chatId) {
   if (!updates.ok) stop(`Telegram ответил: ${updates.description}`);
   const chats = new Map();
   for (const u of updates.result) {
-    const chat = (u.message ?? u.my_chat_member)?.chat;
+    const chat = (u.message ?? u.channel_post ?? u.my_chat_member)?.chat;
     if (chat) chats.set(chat.id, chat.title ?? [chat.first_name, chat.last_name].filter(Boolean).join(" "));
   }
-  if (!chats.size) stop(`Бот пока никого не видит. Откройте https://t.me/${me.result.username}, нажмите «Старт» и запустите команду ещё раз.`);
+  if (!chats.size) stop(`Бот пока никого не видит. Канал: сделайте бота администратором и напишите в канале любое сообщение. Группа: добавьте бота и напишите /start. Лично: откройте https://t.me/${me.result.username} и нажмите «Старт». Потом запустите команду ещё раз.`);
   if (chats.size > 1) stop("Бот видит несколько чатов. Впишите нужное число в .env после TELEGRAM_CHAT_ID= и запустите команду ещё раз:\n" + [...chats].map(([id, name]) => `  ${id}  ${name}`).join("\n"));
   chatId = String([...chats.keys()][0]);
   env = /^TELEGRAM_CHAT_ID=/m.test(env) ? env.replace(/^TELEGRAM_CHAT_ID=.*$/m, `TELEGRAM_CHAT_ID=${chatId}`) : `${env.trimEnd()}\nTELEGRAM_CHAT_ID=${chatId}\n`;

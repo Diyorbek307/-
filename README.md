@@ -45,6 +45,7 @@
 3. BotFather пришлёт токен вида `123456:ABC...`. Впишите его в `.env` после `TELEGRAM_BOT_TOKEN=`.
 4. Решите, куда приходят заявки:
    - **Вам лично:** откройте своего бота и нажмите «Старт».
+   - **В канал:** создайте закрытый (частный) канал, добавьте бота администратором с правом публиковать сообщения и напишите в канале любое сообщение. Канал должен быть закрытым: в заявках телефоны клиентов.
    - **В группу:** создайте группу, добавьте туда бота и напишите в ней `/start`.
 5. Выполните `npm run bot`. Команда сама найдёт chat_id, запишет его в `.env` и пришлёт в Telegram пробное сообщение.
 6. Если сайт работает на Render, перенесите оба значения из `.env` в раздел **Environment**.
@@ -179,7 +180,7 @@ cd entertrade && git pull && npm ci && npm run build && pm2 restart entertrade
 
 - `npm test`: тесты. Сначала выполните `npm run build`, настоящий Telegram не нужен.
 - `npm run typecheck`: проверка типов.
-- Картинки товаров и ролик с грузовиком сняты в Blender. Модели: товары в `tools/three/models.ts`, грузовик в `tools/three/truck.ts`, материалы и свет в `tools/studio.py`. Порядок: `node tools/export3d.mjs` (нужен Edge или Chrome), затем
+- Картинки товаров и ролик с грузовиком сняты в Blender. Модели: товары в `tools/three/models.ts`, грузовик в `tools/three/truck.ts`, материалы и свет в `tools/studio.py`. Коробка с товарами и предметы к карточкам «Один поставщик» собраны в `tools/scenes.py`. Порядок: `node tools/export3d.mjs` (нужен Edge или Chrome), затем
   - товары: `blender -b --factory-startup -P tools/goods.py -- 1400 128`, потом `node tools/goods.mjs`;
   - ролик: `blender -b --factory-startup -P tools/truck.py -- pc 1920 64`, то же с `phone 1080 64`, потом `node tools/truck.mjs` (нужен ffmpeg). Затем увеличьте номер версии в `src/components/HeroVideo.tsx`.
 - Мешок, коробка, дрель и фитинги в `tools/three/models` взяты с [Poly Haven](https://polyhaven.com/models), лицензия CC0: можно использовать в коммерции без указания автора.

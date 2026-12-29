@@ -115,8 +115,8 @@ def improve(m, dirt=0.0):
     elif k == "tileBody": solid("#b7a288", .95, bump=.6, scale=70)
     elif k == "abs": solid("#f25a08", .28, var=.05, bump=.05, scale=160, bevel=0, coat=.7, coat_r=.08, spread=.05, sss=.08)
     elif k == "kraft":
-        s.set("Base Color", s.mix(s.rng(s.noise(2.5, 9), .3, .7, 0, 1), lin("#a87a48"), lin("#bd8f5c"))); s.set("Roughness", .85); w = s.new("ShaderNodeTexWave", Scale=16, Distortion=.3); s.link(s.pos((1, 1, 0)), w.inputs["Vector"])
-        s.bump((s.noise(2.2, 4), .3, .03), (w.outputs[1], .05, .003), (s.noise(150, 5), .3, .001), bevel=.02)
+        fibre = s.noise(70, 8, .7, (1, 1, 3)); s.set("Base Color", s.mix(s.rng(fibre, .35, .7, 0, 1), s.mix(s.rng(s.noise(1.1, 3), .3, .7, 0, 1), lin("#b48652"), lin("#be9160")), lin("#cda574"))); s.set("Roughness", .88)
+        w = s.new("ShaderNodeTexWave", Scale=11, Distortion=.2); s.link(s.pos((1, 1, 0)), w.inputs["Vector"]); s.bump((s.noise(1.6, 3), .12, .03), (w.outputs[1], .07, .003), (fibre, .15, .001), bevel=.012)
     elif k == "tape": solid("#b98a4e", .22, var=.05, bump=.25, scale=14, coat=.6, spread=.1)
     elif k in ("sticker", "print", "sheet"): s.set("Roughness", .5 if k != "print" else .32); s.bump((s.noise(5, 4), .1, .004))
     elif k == "screen": b["Emission Strength"].default_value = .75; s.set("Roughness", .1)
