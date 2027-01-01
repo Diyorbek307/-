@@ -24,8 +24,13 @@ export const uz: Dictionary = {
     sheetFile: "Tayyor röyxat bormi? Faylni buyurtmaga ilova qiling.",
     story: {
       title: "Röyxat qanday qilib tayyor obyektga aylanadi",
-      skip: "Ötkazib yuboriş",
-      scenes: ["Hammasi röyxatdan boşlanadi", "Har bir mahsulotni topamiz", "Hammasini birga yetkazamiz", "Devor va ğişt teriş", "Muhandislik tizimlari va elektr", "Pardozlaş va ofis texnikasi", "Bitta röyxat. Bitta şartnoma. Tayyor obyekt"],
+      scenes: [
+        { title: "Quriliş materiallaridan boşlaymiz", text: "Röyxatingizdagi hamma narsani obyektga yetkazamiz." },
+        { title: "Kran kötaradi, quriliş davom etadi", text: "Ğişt, bloklar, quruq qorişmalar, issiqlik izolyatsiyasi: hammasi bitta buyurtmada." },
+        { title: "Qavatma-qavat", text: "Quvurlar, kabel, yoritiş vositalari va asboblar şu yetkazib beruvçidan." },
+        { title: "Obyekt tayyor", text: "Pardozlaş materiallari ham röyxatingizdan." },
+        { title: "Ofisni ham jihozlaymiz", text: "Noutbuk, printer va ofis mebeli: iş örinlari uçun hammasi." },
+      ],
     },
     categoriesTitle: "Nimalar yetkazib beramiz",
     categoriesAll: "Barça mahsulotlar",

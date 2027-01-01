@@ -48,16 +48,16 @@ export function Assistant({ lang, t, faq, units, phone, address, call }: Props) 
 
   if (!open) return (
     <button ref={button} type="button" onClick={() => { setOpen(true); setMet(true); }} data-met={met || undefined} aria-label={t.open} aria-haspopup="dialog" className={`bot-open ${away ? "max-lg:hidden" : ""} fixed bottom-[calc(5.4rem+env(safe-area-inset-bottom))] right-3 z-30 flex items-center gap-1 touch-manipulation lg:bottom-5 lg:right-6 lg:z-40`}>
-      <span aria-hidden="true" className="bot-tag hidden bg-white px-3 py-2 font-semibold text-graphite shadow-[0_6px_20px_-6px_rgb(0_0_0/0.5)] lg:block">{t.tag}</span>
+      <span aria-hidden="true" className="bot-tag hidden bg-white px-3 py-2 font-semibold text-graphite shadow-[0_6px_20px_-6px_rgb(28_42_56/0.35)] lg:block">{t.tag}</span>
       <span aria-hidden="true" className="bot w-16 lg:w-24" />
     </button>
   );
   return (
-    <div role="dialog" aria-label={t.name} onKeyDown={(e) => e.key === "Escape" && close()} className="bot-panel fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 flex h-[min(38rem,calc(100dvh-5.5rem))] flex-col bg-white text-graphite shadow-[0_24px_60px_-12px_rgb(0_0_0/0.6)] ring-1 ring-graphite sm:left-auto sm:w-[25rem] lg:bottom-6 lg:right-6">
-      <div className="flex items-center gap-3 bg-graphite py-2 pl-3 pr-1 text-white">
+    <div role="dialog" aria-label={t.name} onKeyDown={(e) => e.key === "Escape" && close()} className="bot-panel fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 flex h-[min(38rem,calc(100dvh-5.5rem))] flex-col bg-white text-graphite shadow-[0_24px_60px_-12px_rgb(28_42_56/0.4)] ring-1 ring-line sm:left-auto sm:w-[25rem] lg:bottom-6 lg:right-6">
+      <div className="flex items-center gap-3 bg-accent py-2 pl-3 pr-1">
         <span aria-hidden="true" className="bot w-16 shrink-0" data-mood={happy ? "happy" : undefined} />
-        <p className="mr-auto leading-snug"><span className="block font-display text-2xl font-extrabold">{t.name}</span><span className="text-sm text-white/75">{t.role}</span></p>
-        <button type="button" onClick={close} aria-label={t.close} className="grid size-12 shrink-0 place-items-center self-start hover:text-accent">
+        <p className="mr-auto leading-snug"><span className="block font-display text-2xl font-extrabold">{t.name}</span><span className="text-sm">{t.role}</span></p>
+        <button type="button" onClick={close} aria-label={t.close} className="grid size-12 shrink-0 place-items-center self-start hover:text-white">
           <svg viewBox="0 0 24 24" className="size-6" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
         </button>
       </div>

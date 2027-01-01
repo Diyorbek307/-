@@ -31,7 +31,7 @@ export function Header({ lang, nav, request, phone }: Props) {
 
   return (
     <header
-      className="sticky top-0 z-40 bg-graphite text-white"
+      className="sticky top-0 z-40 border-b border-line bg-white"
       onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
     >
       <div className="wrap flex h-16 items-center gap-4 lg:gap-6 xl:gap-9">
@@ -49,7 +49,7 @@ export function Header({ lang, nav, request, phone }: Props) {
             ))}
           </ul>
         </nav>
-        <a href={`tel:${phone.replace(/\s/g, "")}`} className="hidden whitespace-nowrap font-display text-xl font-extrabold tracking-wide hover:text-accent xl:block">{phone}</a>
+        <a href={`tel:${phone.replace(/\s/g, "")}`} className="hidden whitespace-nowrap font-display text-xl font-extrabold tracking-wide hover:text-accent-dark xl:block">{phone}</a>
         <div role="group" aria-label={nav.lang} className="flex text-sm font-semibold">
           {(["ru", "uz"] as const).map((l) => (
             <Link
@@ -60,7 +60,7 @@ export function Header({ lang, nav, request, phone }: Props) {
               lang={l === "uz" ? "uz-Latn" : "ru"}
               aria-current={l === lang ? "true" : undefined}
               aria-label={l === "ru" ? "Русский" : "Özbekça"}
-              className="grid size-11 place-items-center text-white/70 hover:text-white aria-[current]:text-white aria-[current]:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.45)] lg:size-10"
+              className="grid size-11 place-items-center text-steel hover:text-graphite aria-[current]:text-graphite aria-[current]:shadow-[inset_0_0_0_1px_var(--color-field)] lg:size-10"
             >
               {l === "ru" ? "Ру" : "Öz"}
             </Link>
@@ -73,10 +73,10 @@ export function Header({ lang, nav, request, phone }: Props) {
           </svg>
         </button>
       </div>
-      <nav id="menu" aria-label={nav.menu} hidden={!open} className="border-t border-white/20 lg:hidden">
+      <nav id="menu" aria-label={nav.menu} hidden={!open} className="border-t border-line lg:hidden">
         <ul className="wrap py-2">
           {links.map((l) => (
-            <li key={l.href} className="border-b border-white/20 last:border-0">
+            <li key={l.href} className="border-b border-line last:border-0">
               <Link href={l.href} aria-current={current(l.href)} onClick={() => setOpen(false)} className="block py-4 font-display text-3xl font-extrabold">{l.label}</Link>
             </li>
           ))}

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { videoType } from "@/lib/video.ts";
 
-const at = (name: string) => `/video/${name}?v=3`;
+const at = (name: string) => `/video/${name}?v=4`;
 
 /** Первый экран: ролик с грузовиком (tools/truck.py). До запуска виден первый кадр. Если видео не идёт или движение отключено в системе, виден последний: грузовик уже загружен. */
 export function HeroVideo() {

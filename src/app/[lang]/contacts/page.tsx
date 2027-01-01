@@ -25,7 +25,7 @@ export default async function Contacts(props: Props) {
   ];
   return (
     <>
-      <PageHead lang={lang} title={c.title} path="/contacts" photo="/3d/story/5.webp?v=3" />
+      <PageHead lang={lang} title={c.title} path="/contacts" photo="/video/site/3-end.webp?v=1" />
       <div className="wrap relative grid gap-4 pb-20 pt-8 lg:-mt-20 lg:grid-cols-[5fr_7fr] lg:pb-28 lg:pt-0">
         <div className="plate flex flex-col justify-between p-6 [--cut:2.75rem] sm:p-10">
           <dl className="space-y-6 text-xl">

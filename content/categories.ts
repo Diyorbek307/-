@@ -116,6 +116,7 @@ export const categories: Category[] = [
       { name: { ru: "Компьютеры", uz: "Kompyuterlar" }, unit: "pcs", hint: { ru: "Конфигурация или задачи, нужен ли монитор.", uz: "Tarkibi yoki vazifalari, monitor kerakmi." } },
       { name: { ru: "Принтеры", uz: "Printerlar" }, unit: "pcs", hint: { ru: "Цветной или чёрно-белый, формат и объём печати.", uz: "Rangli yoki oq-qora, qoğoz ölçami va çop etiş hajmi." } },
       { name: { ru: "МФУ", uz: "Köp vazifali printerlar" }, unit: "pcs", hint: { ru: "Формат, цвет, нужна ли сеть, и количество.", uz: "Qoğoz ölçami, rangi, tarmoq kerakmi va soni." } },
+      { name: { ru: "Офисная мебель", uz: "Ofis mebeli" }, unit: "pcs", hint: { ru: "Столы, кресла или шкафы, размеры, цвет и количество.", uz: "Stol, kreslo yoki şkaf, ölçami, rangi va soni." } },
     ],
   },
 ];

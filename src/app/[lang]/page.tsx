@@ -33,12 +33,12 @@ export default async function Home(props: Props) {
   const labels = { item, itemPlaceholder, qty, unit, addItem, removeItem };
   return (
     <>
-      <section data-hero="" className="relative overflow-hidden bg-[#0d0e10] text-white">
+      <section data-hero="" className="relative overflow-hidden bg-paper">
         <HeroVideo />
         <div className="wrap pointer-events-none relative pb-12 lg:flex lg:min-h-[43rem] lg:items-center lg:pb-20 lg:pt-12">
           <div className="*:pointer-events-auto lg:w-[46%]">
             <h1 className="text-[2.35rem] leading-none sm:text-6xl xl:text-7xl">{h.title}</h1>
-            <p className="mt-4 font-display text-[2.1rem] font-extrabold leading-tight text-accent sm:text-5xl lg:mt-6">
+            <p className="mt-4 font-display text-[2.1rem] font-extrabold leading-tight text-accent-dark sm:text-5xl lg:mt-6">
               <span className="sr-only">{h.wordsPrefix} {h.wordsFinal}</span>
               <span aria-hidden="true" className="flex flex-wrap gap-x-[0.28em]">
                 <span>{h.wordsPrefix}</span>
@@ -48,7 +48,7 @@ export default async function Home(props: Props) {
                 </span>
               </span>
             </p>
-            <p className="mt-4 max-w-xl text-lg text-white/85 sm:text-xl lg:mt-6">{h.lead}</p>
+            <p className="mt-4 max-w-xl text-lg text-graphite/85 sm:text-xl lg:mt-6">{h.lead}</p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-7 lg:mt-8">
               <a href="#request" className="btn-accent min-h-15 whitespace-nowrap px-9 text-lg">{t.cta.request}</a>
               <a href={tel} className="whitespace-nowrap py-2 text-center text-xl font-semibold hover:underline">{contacts.phone}</a>
@@ -56,7 +56,7 @@ export default async function Home(props: Props) {
           </div>
         </div>
       </section>
-      <div className="bg-gradient-to-b from-[#0d0e10] to-[#0d1015] pb-14 lg:pb-24"><div className="wrap"><QuickList lang={lang} t={sheet} labels={labels} goods={goods} /></div></div>
+      <div className="bg-paper pb-14 lg:pb-24"><div className="wrap"><QuickList lang={lang} t={sheet} labels={labels} goods={goods} /></div></div>
       <div><Story t={h.story} request={t.cta.request} /></div>
 
       <section aria-labelledby="cats" className="wrap py-16 lg:py-24">
@@ -73,17 +73,17 @@ export default async function Home(props: Props) {
         <Calculator lang={lang} t={h.calc} />
       </section>
 
-      <section aria-labelledby="steps" className="stage bevel-x overflow-hidden text-white">
+      <section aria-labelledby="steps" className="stage bevel-x overflow-hidden">
         <div className="wrap py-16 lg:py-24">
           <h2 id="steps" className="h-section">{h.stepsTitle}</h2>
           <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
             {h.steps.map((s, i) => (
-              <li key={s.title} className="plate grid grid-cols-[6.5rem_1fr] items-center gap-4 p-4 [--edge:#4a5058] [--fill:#23272c] sm:block sm:p-6">
+              <li key={s.title} className="plate grid grid-cols-[6.5rem_1fr] items-center gap-4 p-4 sm:block sm:p-6">
                 <Render name={`step-${i + 1}`} className="w-full sm:mx-auto sm:w-56" />
                 <div>
-                  <span aria-hidden="true" className="scale mb-4 mt-2 hidden text-white/45 sm:block" style={{ "--fill-x": (i + 1) / 4 } as CSSProperties} />
-                  <h3 className="text-2xl leading-tight lg:text-3xl"><span className="text-accent">{i + 1}.</span> {s.title}</h3>
-                  <p className="mt-2 text-lg text-white/80">{s.text}</p>
+                  <span aria-hidden="true" className="scale mb-4 mt-2 hidden text-field sm:block" style={{ "--fill-x": (i + 1) / 4 } as CSSProperties} />
+                  <h3 className="text-2xl leading-tight lg:text-3xl"><span className="text-accent-dark">{i + 1}.</span> {s.title}</h3>
+                  <p className="mt-2 text-lg text-steel">{s.text}</p>
                 </div>
               </li>
             ))}

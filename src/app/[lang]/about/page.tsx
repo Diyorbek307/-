@@ -30,7 +30,7 @@ export default async function About(props: Props) {
   ];
   return (
     <>
-      <PageHead lang={lang} title={t.about.title} lead={t.about.lead} path="/about" photo="/3d/story/7.webp?v=3" />
+      <PageHead lang={lang} title={t.about.title} lead={t.about.lead} path="/about" photo="/video/site/4-end.webp?v=1" />
       <div className="wrap grid items-center gap-12 py-16 lg:grid-cols-[6fr_5fr] lg:gap-20 lg:py-24">
         <div>
           <p className="font-display text-3xl font-extrabold leading-[1.15] tracking-tight sm:text-4xl">{t.about.paragraphs[0]}</p>
@@ -49,16 +49,16 @@ export default async function About(props: Props) {
           </dl>
         </section>
       </div>
-      <section aria-labelledby="order" className="bevel-x bg-graphite py-20 text-white lg:py-28">
+      <section aria-labelledby="order" className="bevel-x bg-sky py-20 lg:py-28">
         <div className="wrap">
           <h2 id="order" className="h-section">{t.about.orderTitle}</h2>
           <ol className="mt-10 lg:mt-14">
             {t.about.order.map((s, n) => (
               <li key={s.title} className="grid gap-x-10 gap-y-5 pb-10 md:grid-cols-2 lg:grid-cols-[4fr_4fr_4fr] lg:pb-12">
-                <span aria-hidden="true" className="scale text-white/45 md:col-span-2 lg:col-span-3" style={{ "--fill-x": (n + 1) / 4 } as CSSProperties} />
-                <h3 className="text-3xl leading-none md:col-span-2 lg:col-span-1"><span className="text-accent">{n + 1}.</span> {s.title}</h3>
+                <span aria-hidden="true" className="scale text-graphite/45 md:col-span-2 lg:col-span-3" style={{ "--fill-x": (n + 1) / 4 } as CSSProperties} />
+                <h3 className="text-3xl leading-none md:col-span-2 lg:col-span-1"><span className="text-accent-dark">{n + 1}.</span> {s.title}</h3>
                 {[[t.about.you, s.you], [t.about.we, s.we]].map(([label, text]) => (
-                  <div key={label}><p className="font-semibold text-white">{label}</p><p className="mt-1.5 text-lg text-white/75">{text}</p></div>
+                  <div key={label}><p className="font-semibold">{label}</p><p className="mt-1.5 text-lg text-graphite/80">{text}</p></div>
                 ))}
               </li>
             ))}
@@ -69,9 +69,9 @@ export default async function About(props: Props) {
         <h2 id="whom" className="h-section">{t.about.forTitle}</h2>
         <ul className="mt-10 grid gap-4 lg:grid-cols-2">
           {t.about.forWhom.map((x, n) => (
-            <li key={x.title} className="shot relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden bg-graphite p-6 pr-14 text-white sm:min-h-[30rem] sm:p-10 sm:pr-16">
-              <img src={`/3d/story/${[4, 6][n]}.webp?v=3`} width={1600} height={900} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover" />
-              <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-[#0d1015] from-25% to-transparent to-90%" />
+            <li key={x.title} className="shot relative isolate flex min-h-[38rem] flex-col justify-end overflow-hidden bg-sky p-6 pr-14 sm:min-h-[34rem] sm:p-10 sm:pr-16">
+              <img src={`/video/site/${["2", "5"][n]}-end.webp?v=1`} width={1600} height={900} alt="" loading="lazy" className="absolute inset-x-0 top-0 -z-10 h-[54%] w-full object-cover object-[70%_60%]" />
+              <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-sky from-46% to-transparent to-62%" />
               <h3 className="text-4xl leading-none">{x.title}</h3>
               <p className="mt-4 max-w-lg text-lg">{x.text}</p>
             </li>
@@ -82,7 +82,7 @@ export default async function About(props: Props) {
           {categories.map((c) => (
             <li key={c.slug} className="border-b border-line">
               <Link href={`/${lang}/catalog/${c.slug}`} className="group block py-5">
-                <span className="flex items-baseline justify-between gap-4 font-display text-2xl font-extrabold leading-tight group-hover:underline group-hover:decoration-accent group-hover:underline-offset-4">{c.name[lang]}<span aria-hidden="true" className="text-accent">→</span></span>
+                <span className="flex items-baseline justify-between gap-4 font-display text-2xl font-extrabold leading-tight group-hover:underline group-hover:decoration-accent group-hover:underline-offset-4">{c.name[lang]}<span aria-hidden="true" className="text-accent-dark">→</span></span>
                 <span className="mt-1.5 block text-steel">{listItems(c, lang)}</span>
               </Link>
             </li>
