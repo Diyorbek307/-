@@ -180,23 +180,36 @@
 .bot-msg { animation: bot-msg 220ms var(--ease-out-strong); }
 @keyframes bot-msg { from { opacity: 0; transform: translateY(8px); } }
 
-/* История стройки (components/Story.tsx). Телефон: подпись, под ней ролик. Компьютер: ролик во весь экран, следующая сцена наезжает на прошлую. */
-.story { background: var(--color-paper); }
-.story-scene { position: relative; overflow: hidden; background: var(--color-paper); }
-.story-text { padding: 2.75rem 1.25rem 1.75rem; }
-.story-text h3 { font-size: 2.6rem; line-height: 1; }
-.story-text p { margin-top: 0.9rem; font-size: 1.125rem; max-width: 30rem; }
-.story-film { position: relative; aspect-ratio: 16 / 9; background: var(--blur) 50% / cover; }
+/* История стройки (components/Story.tsx). Телефон: подпись, под ней ролик. Компьютер: ролик во весь экран, камера летит без склеек. */
+.story { position: relative; background: var(--color-paper); }
+.story-text { padding: 1.5rem 1.25rem 1.25rem; }
+.story-text .btn-accent { display: none; } /* на телефоне кнопка заявки и так закреплена внизу */
+/* Подписи лежат друг на друге: высота блока не прыгает, меняется только видимая */
+.story-captions { display: grid; }
+.story-captions li { grid-area: 1 / 1; opacity: 0; transform: translateY(0.75rem); transition: opacity 0.2s var(--ease-out-strong), transform 0.2s var(--ease-out-strong); }
+.story-captions li[data-on] { opacity: 1; transform: none; transition-duration: 0.45s; transition-delay: 0.15s; }
+.story-text h3 { font-size: 2rem; line-height: 1; }
+.story-text p { margin-top: 0.6rem; font-size: 1rem; max-width: 30rem; }
+.story-film { position: relative; aspect-ratio: 4 / 5; background: var(--blur-m) 50% / cover; }
 .story-film img, .story-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .story-film video { opacity: 0; }
 .story-film video[data-on] { opacity: 1; }
-@media (max-aspect-ratio: 1/1) { .story-film { aspect-ratio: 4 / 5; background-image: var(--blur-m); } }
+.story-bar { position: absolute; z-index: 1; left: 1.25rem; bottom: 1.25rem; display: flex; align-items: center; gap: 0.75rem; width: min(17rem, calc(100% - 7rem)); padding-right: 0.9rem; background: rgb(255 255 255 / 0.9); color: var(--color-graphite); }
+.story-bar > button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; cursor: pointer; }
+.story-bar ol { display: flex; flex: 1; gap: 0.3rem; }
+.story-bar li { flex: 1; }
+.story-bar li button { position: relative; display: block; width: 100%; height: 2.75rem; cursor: pointer; }
+.story-bar li button::before, .story-bar li button::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 2px); height: 4px; background: var(--color-line); }
+.story-bar li button::after { background: var(--color-accent); transform: scaleX(var(--done, 0)); transform-origin: left; transition: transform 0.25s linear; }
 @media (min-aspect-ratio: 1/1) {
-  .story-scene { position: sticky; top: 4rem; height: calc(100svh - 4rem); min-height: 26rem; }
-  .story-film { position: absolute; inset: 0; aspect-ratio: auto; }
+  .story { height: calc(100svh - 4rem); min-height: 30rem; overflow: hidden; }
+  .story-film { position: absolute; inset: 0; aspect-ratio: auto; background-image: var(--blur); }
   /* Светлая дымка под подписью: текст читается на любом кадре */
-  .story-film::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(241 245 249 / 0.94), rgb(241 245 249 / 0.78) 24%, transparent 46%); }
+  .story-film::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(241 245 249 / 0.94), rgb(241 245 249 / 0.78) 24%, transparent 46%); pointer-events: none; }
   .story-text { position: absolute; z-index: 1; left: max(2rem, calc((100% - 1280px) / 2 + 2rem)); top: 12%; width: min(33%, 27rem); padding: 0; }
+  .story-text .btn-accent { display: inline-flex; }
   .story-text h3 { font-size: clamp(2.2rem, 4.4vw, 4.25rem); }
   .story-text p { max-width: 23rem; font-size: clamp(1.1rem, 1.5vw, 1.35rem); }
+  .story-bar { left: max(2rem, calc((100% - 1280px) / 2 + 2rem)); bottom: 2.5rem; width: min(33%, 20rem); }
 }
+@media (prefers-reduced-motion: reduce) { .story-captions li { transform: none; } }

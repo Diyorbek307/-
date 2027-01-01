@@ -1,9 +1,10 @@
-# Дневная стройплощадка: небо, земля, здание, кран, грузовик, офис. Общее для tools/site.py и tools/truck.py.
+# Дневная стройплощадка: небо, земля, здание, кран, грузовик, офис. Общее для tools/flight.py и tools/truck.py.
 # Параметры запуска: <сцена> <pc|phone> <ширина> <качество> [номера кадров через запятую]
-# blender -b --factory-startup -P tools/site.py -- <arrive|lift|grow|done|office> <pc|phone> <ширина> <качество> [номера кадров через запятую]
+# blender -b --factory-startup -P tools/flight.py -- flight <pc|phone> <ширина> <качество> [номера кадров через запятую]
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from studio import *
+from mathutils import Matrix
 A = sys.argv[sys.argv.index("--") + 1:]
 STAGE, PHONE, W, SPP, ONLY = A[0], A[1] == "phone", int(A[2]), int(A[3]), [int(x) for x in A[4].split(",")] if len(A) > 4 else None
 NF = 120
@@ -108,7 +109,7 @@ def ease(o, path, keys, i=-1, how="SINE", side="EASE_IN_OUT"):
             for k in fc.keyframe_points: k.interpolation = how; k.easing = side
 def appear(objs, f0, dz=1.1, dur=13):
     """Деталь появляется в кадре f0 и мягко опускается на место"""
-    for o in objs if isinstance(objs, list) else [objs]:
+    for o in [o for o in (objs if isinstance(objs, list) else [objs]) if o]:
         for c in [o, *o.children_recursive]:
             for f, v in ((0, f0 > 0), (max(0, f0 - 1), f0 > 0), (f0, False)): c.hide_render = v; c.keyframe_insert("hide_render", frame=f)
         if dz: ease(o, "delta_location", [(f0, dz), (f0 + dur, 0)], 2, "QUART", "EASE_OUT")
@@ -209,8 +210,9 @@ def structure(floors, walls, glazed, scaffold, first=None):
         if f0: appear(o, f0, .7); appear(d, f0 + 3, .7)
 def walk_shift(p, i, t): a, b = p[i], p[(i + 1) % len(p)]; return tuple(a[k] + (b[k] - a[k]) * t for k in range(4))
 
-def finished():
-    """Готовый офис: стекло по кругу, белые пояса, тёплые деревянные рёбра"""
+def finished(skip=None, gap=0):
+    """Готовый офис: стекло по кругу, белые пояса, тёплые деревянные рёбра. Этаж skip пустой: туда встаёт office(), напротив x=gap нет стоек"""
+    hole = lambda k, x, y: k == skip and y < BY and abs(x - gap) < 1.0
     gl = glassm((.62, .76, .8), 1.75); oakf, lampm = tex("oakfin", "#a8713f", "#d29b62", .45, 1.2, bump=.1, stretch=(4, 4, .4), coat=.3), simple("#fff0d6", .5, 9); inner = tex("bare", "#a5a29b", "#c1beb6", .9, .5)
     slab(-.2, .3, tex("plinth", "#bfc1c0", "#d8dad8", .5, .6, bump=.05), -2.4); slab(-.3, .15, concrete, -3.0)
     floorm, wallm = tex("fl", "#9b7a58", "#b7946d", .4, .6, bump=.03), tex("wl", "#d9d5cc", "#ece9e2", .8, .6, bump=.03)
@@ -219,17 +221,16 @@ def finished():
         z = .3 + k * FH; slab(z - .42 if k else z - .1, z + .1, white, -.55 if k else 0)
         if k == FL: slab(z + .1, z + 1.0, white, .4); slab(z + .1, z + .9, tex("roof", "#6d7276", "#8a8f92", .9), .7); break
         slab(z + .1, z + .13, floorm, .5); G = [shell(z + .1, z + FH - .4, gl, .25)]; cc = Boxes(inner)
-        for x in (-12, -6, 0, 6, 12): [cc.add((BX + x, BY + y, z + FH / 2 - .1), (.45, .45, FH - .4)) for y in (-6.8, 6.8)]
+        for x in (-12, -6, 0, 6, 12): [cc.add((BX + x, BY + y, z + FH / 2 - .1), (.45, .45, FH - .4)) for y in (-6.8, 6.8) if k != skip or y > 0]
         cc.done(.02)
-        for i, (x, y, nx, ny) in enumerate(walk(.22, 1.55)): mul.add((x, y, z + FH / 2 - .1), (.06, .14, FH - .45), math.atan2(ny, nx) + pi / 2)
+        for i, (x, y, nx, ny) in enumerate(walk(.22, 1.55)): hole(k, x, y) or mul.add((x, y, z + FH / 2 - .1), (.06, .14, FH - .45), math.atan2(ny, nx) + pi / 2)
         if k:
             for i, (x, y, nx, ny) in enumerate(walk(-.3, .775)):
-                if (math.sin(i * .21 + k * 1.1) + math.sin(i * .083 - k * .7)) > .15: fins.add((x, y, z + FH / 2 - .1), (.07, .36, FH - .45), math.atan2(ny, nx) + pi / 2)
-        c = Boxes(wallm); c.add((BX - 1, BY + 1.5, z + FH / 2), (15, 7, FH - .3)); c.done()
-        for i in range(14):
+                if (math.sin(i * .21 + k * 1.1) + math.sin(i * .083 - k * .7)) > .15 and not hole(k, x, y): fins.add((x, y, z + FH / 2 - .1), (.07, .36, FH - .45), math.atan2(ny, nx) + pi / 2)
+        c = Boxes(wallm); c.add((BX - 1, BY + 1.5, z + FH / 2), (15, 7, FH - .3)) if k != skip else c.add((BX, BY + 4, z + FH / 2), (24, 2, FH - .3)); c.done()
+        for i in range(14 if k != skip else 0):
             x = BX - 12 + i * 1.9
             for y in (BY - 6.2, BY + 6.6):
-                if abs(x - BX) > 11 and False: continue
                 desk.add((x, y, z + .85), (1.5, .75, .05)); mon.add((x, y + .15, z + 1.2), (.62, .04, .38)); lampb.add((x, y, z + FH - .45), (1.2, .2, .04))
         appear(G + [mul.done()], f0, 1.0, 16); o = fins.done()
         if o: lay(o, f0 + 8, 26)
@@ -295,7 +296,9 @@ def haze(m, col=(.62, .72, .82), a=70, b=900, k=.85):
     """Дальние предметы растворяются в воздухе"""
     s = N(m); out = next(q for q in s.n if q.type == "OUTPUT_MATERIAL"); last = out.inputs[0].links[0].from_socket; d = s.new("ShaderNodeCameraData"); e = s.new("ShaderNodeEmission"); e.inputs[0].default_value = (*col, 1); e.inputs[1].default_value = .62
     x = s.new("ShaderNodeMixShader"); s.link(s.rng(d.outputs["View Distance"], a, b, 0, k), x.inputs[0]); s.link(last, x.inputs[1]); s.link(e.outputs[0], x.inputs[2]); s.link(x.outputs[0], out.inputs[0]); return m
-def world(ready):
+def wave(f, grow): u = max(0, min(1, (f - grow[0]) / (grow[1] - grow[0]))); return 6 + 230 * u ** 1.7
+def world(ready, grow=None):
+    """grow: кадры, за которые площадка зарастает газоном от здания к краям"""
     n = 90; v, f = [], []
     for j in range(n + 1):
         for i in range(n + 1):
@@ -308,6 +311,18 @@ def world(ready):
         g_ = s.new("ShaderNodeNewGeometry"); q = s.new("ShaderNodeSeparateXYZ"); s.link(g_.outputs["Position"], q.inputs[0]); wv = s.new("ShaderNodeMath", operation="ADD"); s.link(q.outputs[1], wv.inputs[0]); s.link(s.rng(s.noise(.05, 3), .3, .7, -3, 3), wv.inputs[1]); pp = s.new("ShaderNodeMath", operation="PINGPONG"); pp.inputs[1].default_value = 1.05; s.link(wv.outputs[0], pp.inputs[0])
         s.set("Base Color", s.mix(s.mix(s.rng(s.noise(.09, 4), .45, .6, 0, 1), (0, 0, 0), s.rng(pp.outputs[0], .12, .3, .6, 0)), old, lin("#6f685d"))); haze(gm)
     mesh(v, g, gm)
+    if grow:
+        gm = tex("lawn2", "#4b6a2a", "#6c8a3c", 1, .35, bump=1, bscale=16, dist=.06); haze(gm); s = N(gm); out = next(q for q in s.n if q.type == "OUTPUT_MATERIAL"); last = out.inputs[0].links[0].from_socket
+        g_ = s.new("ShaderNodeNewGeometry"); d = s.new("ShaderNodeVectorMath", operation="DISTANCE"); d.inputs[1].default_value = (BX, BY, 0); s.link(g_.outputs["Position"], d.inputs[0]); front = s.new("ShaderNodeValue"); front.outputs[0].default_value = 0
+        a = s.new("ShaderNodeMath", operation="SUBTRACT"); s.link(front.outputs[0], a.inputs[0]); s.link(d.outputs["Value"], a.inputs[1]); b = s.new("ShaderNodeMath", operation="ADD"); s.link(a.outputs[0], b.inputs[0]); s.link(s.rng(s.noise(.5, 6), .3, .7, -5, 5), b.inputs[1])
+        x = s.new("ShaderNodeMixShader"); s.link(s.rng(b.outputs[0], 0, 2.5, 0, 1), x.inputs[0]); s.link(s.new("ShaderNodeBsdfTransparent").outputs[0], x.inputs[1]); s.link(last, x.inputs[2]); s.link(x.outputs[0], out.inputs[0])
+        for f in range(grow[0], grow[1] + 1): front.outputs[0].default_value = wave(f, grow); front.outputs[0].keyframe_insert("default_value", frame=f)
+        o = mesh([(x, y, -.006) for x, y in ((-160, -90), (160, -90), (160, 230), (-160, 230))], [(0, 1, 2, 3)], gm)
+        for f, h in ((0, True), (grow[0] - 1, True), (grow[0], False)): o.hide_render = h; o.keyframe_insert("hide_render", frame=f)
+        bk, wb = Boxes(haze(simple("#d9d2c6", .8), a=40, b=330)), Boxes(haze(simple("#5b6b78", .3), a=40, b=330)); bpy.ops.mesh.primitive_plane_add(size=1400, location=(0, 0, -.3)); bpy.context.object.data.materials.append(haze(simple("#6d7d5a", 1), a=70, b=420, k=.95))
+        for i in range(34):
+            x, y, h = R(-330, 60), R(-260, -115), random.choice((9, 12, 16, 21)); w = R(14, 28); bk.add((x, y, h / 2), (w, 12, h)); [wb.add((x - w / 2 + 1.5 + q * 2.6, y + 6.02, 1.9 + l * 3.2), (1.3, .08, 1.5)) for l in range(int(h / 3.2)) for q in range(int(w / 2.6))]
+        bk.done(); wb.done()
     rd = haze(tex("asph", "#56595c", "#74777a", .85, .3, bump=.5, bscale=28)); b = Boxes(rd); b.add((0, -7, -.01), (320, 9, .06)); b.done(); b = Boxes(haze(simple("#f1f1ec", .7)))
     for i in range(-20, 21): b.add((i * 7, -7, .025), (3.2, .14, .01))
     b.done(); b = Boxes(haze(tex("kerb", "#b8b8b2", "#d2d2cc", .85, 1)))
@@ -331,9 +346,13 @@ def world(ready):
     t0 = mesh(v, f, leaf); t1 = rope([[(0, 0, 0), (.05, .02, 1.4), (0, 0, 3.8)], [(0, 0, 2), (.7, .2, 3.9)], [(0, 0, 2.2), (-.6, -.3, 4.0)]], .09, bark)
     spots = [(R(-120, 120), R(58, 100)) for _ in range(46)] + ([(x, -13.4) for x in range(-90, 91, 9) if not (-34 < x < 22)] if not ready else [])
     if ready: spots += [(-19, 12), (-17, 20), (-20, 29), (24, 13), (23, 22), (25, 31), (-26, 8), (31, 8), (-33, 15), (38, 18)] + [(x, -13.6) for x in (-52, -43, -34, 34, 43, 52)]
-    for x, y in spots:
+    new = [(-19, 12), (-17, 20), (-20, 29), (24, 13), (23, 22), (25, 31), (-26, 8), (31, 8), (-33, 15), (38, 18)] if grow else []
+    for x, y in spots + new:
         s, a = R(.9, 1.5), R(0, 6)
-        for q in (t0, t1): c = q.copy(); link(c); c.location = (x, y, 0); c.scale = (s,) * 3; c.rotation_euler.z = a
+        for q in (t0, t1):
+            c = q.copy(); link(c); c.location = (x, y, 0); c.scale = (s,) * 3; c.rotation_euler.z = a
+            if (x, y) in new:  # молодые деревья вырастают вслед за газоном
+                f0 = next(f for f in range(*grow) if wave(f, grow) > math.hypot(x - BX, y - BY)) + 4; appear(c, f0, 0); ease(c, "scale", [(f0, (.02,) * 3), (f0 + 26, (s,) * 3)], -1, "QUART", "EASE_OUT")
     t0.location.z = t1.location.z = -50
 def yard():
     """Склад материалов, бытовки и забор"""
@@ -385,8 +404,9 @@ def lorry(x, y, rz, s=1.35, cargo=True, way=None):
 TEXT_Y, TEXT_Z = 1.311, 1.283
 
 # ---------- офис ----------
-def office():
-    X, Y, H = 15, 9, 3.3; oak = tex("floor", "#a98e70", "#cdb697", .5, .9, bump=.12, bscale=4, coat=.25, stretch=(.5, 6, 1)); wl = tex("wall", "#eceae4", "#f7f5f0", .85, .5, bump=.05, bscale=60); f = Boxes(oak)
+def office(built=False):
+    """built: комната внутри готового здания. Окна даёт фасад, экраны смотрят на окно, откуда влетает камера"""
+    X, Y, H = 15, 9, 2.93 if built else 3.3; oak = tex("floor", "#a98e70", "#cdb697", .5, .9, bump=.12, bscale=4, coat=.25, stretch=(.5, 6, 1)); wl = tex("wall", "#eceae4", "#f7f5f0", .85, .5, bump=.05, bscale=60); f = Boxes(oak)
     for j in range(46):
         x = -X / 2 - R(0, 2)
         while x < X / 2: L = R(1.4, 2.2); f.add((x + L / 2, -Y / 2 + .1 + j * .2, -.01), (L - .004, .196, .03)); x += L
@@ -394,9 +414,9 @@ def office():
     acc = Boxes(orange); acc.add((X / 2 - .01, 1.6, H / 2), (.04, 4.4, H)); acc.done(); sl = Boxes(tex("slat", "#a87342", "#cf9a63", .5, 2, bump=.1, stretch=(4, 4, .4)))
     for i in range(34): sl.add((X / 2 - .06, -Y / 2 + .1 + i * .11, H / 2), (.07, .05, H))
     sl.done(.004); fr = Boxes(dark)  # окна во всю стену
-    for i in range(9): fr.add((-X / 2 + i * X / 8, Y / 2, H / 2), (.07, .12, H))
-    for z in (.05, 2.55, H - .05): fr.add((0, Y / 2, z), (X, .1, .07))
-    fr.done(.008); g = Boxes(glassm((.97, .98, .98), 1.12)); g.add((0, Y / 2 + .02, H / 2), (X, .012, H)); g.done()
+    for i in range(0 if built else 9): fr.add((-X / 2 + i * X / 8, Y / 2, H / 2), (.07, .12, H))
+    for z in () if built else (.05, 2.55, H - .05): fr.add((0, Y / 2, z), (X, .1, .07))
+    fr.done(.008); g = Boxes(glassm((.97, .98, .98), 1.12)); built or g.add((0, Y / 2 + .02, H / 2), (X, .012, H)); g.done()
     lm = simple("#fff6e8", .5, 5); L = Boxes(lm); hang = []
     for x in (-4.4, 0, 4.4): L.add((x, .3, 2.62), (3.4, .09, .03)); hang += [[(x + d, .3, 2.64), (x + d, .3, H)] for d in (-1.5, 1.5)]; q = Boxes(dark); q.add((x, .3, 2.665), (3.42, .11, .06)); q.done(.01); area((x, .3, 2.58), (x, .3, 0), 3.2, 55, (1, .93, .82), .1)
     L.done(); rope(hang, .004, dark, None, 1)
@@ -414,6 +434,9 @@ def office():
         pp = Boxes(white); [pp.add((x - .58, y - .02, .76 + i * .003), (.21, .297, .002), R(-.12, .12)) for i in range(6)]; pp.done(); ch = [o for o in bpy.data.objects if o not in had and not o.parent]
         appear([top.done(.008), leg.done(.006)], 4 + n * 7, .7, 14); keys.done(.004)
         for q, o in enumerate(o for o in bpy.data.objects if o not in had and not o.parent and not o.animation_data): appear(o, 14 + n * 7 + q * 2, .6, 14)
+        if built:
+            e = empty((x, y, 0), pi)
+            for o in [o for o in bpy.data.objects if o not in had and o != e and not o.parent]: o.parent = e; o.matrix_parent_inverse = Matrix.Translation((-x, -y, 0))
     # шкафы с папками, принтер, диван, растения
     had = set(bpy.data.objects); box_ = Boxes(white); cols = [Boxes(m) for m in (orange, dark, tex("bl", "#5d7f95", "#7796a9", .6, 3), white)]
     for x in (-6.2, -4.9, -3.6):
@@ -426,8 +449,9 @@ def office():
                 u += .07
     box_.add((-.6, -Y / 2 + .32, .38), (3.6, .55, .76)); box_.done(.006); [c.done(.004) for c in cols]
     printer(-1.5, -Y / 2 + .32, .76, 1.0); printer(.15, -Y / 2 + .32, .76, .8)
-    sofa(5.6, -2.9); plant(6.7, 3.6, 1.25); plant(-6.8, 3.5, 1.35); plant(3.6, -4.0, .95)
-    for q, o in enumerate(o for o in bpy.data.objects if o not in had and not o.parent): appear(o, 6 + q * 6, .8, 15)
+    sofa(5.6, -2.9); plant(6.7, 3.6, 1.25); built or plant(-6.8, 3.5, 1.35); plant(3.6, -4.0, .95)
+    for q, o in enumerate(sorted((o for o in bpy.data.objects if o not in had and not o.parent), key=lambda o: o.type == "EMPTY")): appear(o, 6 + q * 6, .8, 15)
+    if built: area((0, Y / 2 - .1, 1.8), (0, 0, 1.2), X - 1, 130, (.86, .93, 1), 2.2); return
     # город за окном
     b = Boxes(haze(simple("#c4c2bc", .8), (.72, .82, .92), 20, 260, .8)); wb = Boxes(haze(simple("#647684", .3), (.72, .82, .92), 20, 260, .8))
     for i in range(46):

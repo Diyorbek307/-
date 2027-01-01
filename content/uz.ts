@@ -24,6 +24,8 @@ export const uz: Dictionary = {
     sheetFile: "Tayyor röyxat bormi? Faylni buyurtmaga ilova qiling.",
     story: {
       title: "Röyxat qanday qilib tayyor obyektga aylanadi",
+      play: "Videoni köriş",
+      pause: "Videoni töxtatiş",
       scenes: [
         { title: "Quriliş materiallaridan boşlaymiz", text: "Röyxatingizdagi hamma narsani obyektga yetkazamiz." },
         { title: "Kran kötaradi, quriliş davom etadi", text: "Ğişt, bloklar, quruq qorişmalar, issiqlik izolyatsiyasi: hammasi bitta buyurtmada." },
